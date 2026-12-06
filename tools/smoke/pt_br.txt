@@ -1,0 +1,190 @@
+# Client check in Brazilian Portuguese: run with SMOKE_LANG=pt_br. The basic scene, plus the tooltips of the irrigation
+# blocks and of seeds from the Biomes O' Plenty and Farmer's Delight packs.
+gamerule doMobSpawning false
+time set 6000
+gamemode creative
+# row z=2: vanilla
+plant 0 -60 2 minecraft:wheat max
+plant 1 -60 2 minecraft:carrot max
+plant 2 -60 2 minecraft:potato max
+plant 3 -60 2 minecraft:beetroot max
+plant 4 -60 2 minecraft:melon max
+plant 5 -60 2 minecraft:pumpkin max
+plant 6 -60 2 minecraft:sugar_cane max
+plant 7 -60 2 minecraft:nether_wart max
+plant 8 -60 2 minecraft:sweet_berries max
+plant 9 -60 2 minecraft:poppy max
+plant 10 -60 2 minecraft:torchflower max
+# row z=4: AgriCraft's own
+plant 0 -60 4 agricraft:amathyllis max
+plant 1 -60 4 agricraft:aurigold max
+plant 2 -60 4 agricraft:carbonation max
+plant 3 -60 4 agricraft:cuprosia max
+plant 4 -60 4 agricraft:diamahlia max
+plant 5 -60 4 agricraft:emeryllis max
+plant 6 -60 4 agricraft:ferranium max
+plant 7 -60 4 agricraft:jaslumine max
+plant 8 -60 4 agricraft:lapender max
+plant 9 -60 4 agricraft:redstodendron max
+plant 10 -60 4 agricraft:nitor_wart max
+# row z=6: other mods' plants (their datapacks load because the mods are in the dev run)
+plant 0 -60 6 croptopia:corn max
+plant 1 -60 6 croptopia:tomato max
+plant 2 -60 6 croptopia:strawberry max
+plant 3 -60 6 croptopia:grape max
+plant 4 -60 6 pamhc2crops:agave max
+plant 5 -60 6 pamhc2crops:bean max
+plant 6 -60 6 farmersdelight:cabbage max
+plant 7 -60 6 farmersdelight:rice max
+plant 8 -60 6 biomesoplenty:lavender max
+plant 9 -60 6 mysticalagriculture:air max
+plant 10 -60 6 mysticalagriculture:amethyst max
+# row z=8: wheat from seedling to ripe, then weeds at three stages
+plant 0 -60 8 minecraft:wheat 0
+plant 1 -60 8 minecraft:wheat 1
+plant 2 -60 8 minecraft:wheat 2
+plant 3 -60 8 minecraft:wheat 3
+plant 4 -60 8 minecraft:wheat 4
+plant 5 -60 8 minecraft:wheat 5
+plant 6 -60 8 minecraft:wheat 6
+plant 7 -60 8 minecraft:wheat 7
+weed 8 -60 8 0
+weed 9 -60 8 3
+weed 10 -60 8 9
+# row z=10: sticks of each kind, empty, crossed and with a plant; a plant without sticks
+setblock 0 -61 10 minecraft:farmland
+setblock 0 -60 10 agricraft:crop[crop=single_sticks,variant=wooden]
+setblock 1 -61 10 minecraft:farmland
+setblock 1 -60 10 agricraft:crop[crop=single_sticks,variant=iron]
+setblock 2 -61 10 minecraft:farmland
+setblock 2 -60 10 agricraft:crop[crop=single_sticks,variant=obsidian]
+setblock 3 -61 10 minecraft:farmland
+setblock 3 -60 10 agricraft:crop[crop=double_sticks,variant=wooden]
+setblock 4 -61 10 minecraft:farmland
+setblock 4 -60 10 agricraft:crop[crop=double_sticks,variant=iron]
+setblock 5 -61 10 minecraft:farmland
+setblock 5 -60 10 agricraft:crop[crop=double_sticks,variant=obsidian]
+plant 6 -60 10 minecraft:carrot 4 iron
+plant 7 -60 10 minecraft:carrot 4 obsidian
+plant 8 -60 10 minecraft:carrot max bare
+plant 9 -60 10 minecraft:potato max bare
+# the seed analyzer with a seed in it
+setblock 12 -60 4 agricraft:seed_analyzer
+hold minecraft:carrot 0 7
+select 0
+useon 12 -60 4 sneak
+wait 20
+hud off
+tp @s 5 -55 -4 facing 5 -60 6
+wait 60
+shot field_overview
+tp @s 5 -58.5 0 facing 5 -60 3
+wait 30
+shot rows_vanilla_agricraft
+tp @s 5 -58.5 4 facing 5 -60 7
+wait 30
+shot rows_mods_stages
+tp @s 5 -58.5 7 facing 5 -60 10
+wait 30
+shot rows_stages_sticks
+tp @s 12 -58.5 2.5 facing 12 -60 4
+wait 30
+shot analyzer_block
+# Jade on a ripe crop, then the magnifying glass on the same crop
+hud on
+tp @s 9 -59 3 facing 9 -59.5 4
+wait 30
+shot jade_redstodendron
+give @s agricraft:magnifying_glass
+item replace entity @s weapon.mainhand with agricraft:magnifying_glass
+wait 20
+shot magnifying_glass
+# seed items and their tooltip
+item replace entity @s weapon.mainhand with minecraft:air
+hold minecraft:wheat 0 10
+hold agricraft:redstodendron 1 3
+hold croptopia:corn 2 5
+hold mysticalagriculture:air 3 5
+hold pamhc2crops:agave 4 5
+give @s agricraft:seed_bag
+give @s agricraft:journal
+give @s agricraft:clipper
+give @s agricraft:trowel
+select 1
+tooltip on
+wait 20
+shot seed_tooltip
+# irrigation items and other mods' seeds, each with its tooltip
+item replace entity @s hotbar.5 with agricraft:irrigation_tank[agricraft:material="minecraft:spruce_planks"]
+item replace entity @s hotbar.6 with agricraft:channel_valve
+item replace entity @s hotbar.7 with agricraft:grate[agricraft:material="minecraft:spruce_planks"]
+hold biomesoplenty:lavender 8 5
+select 5
+wait 10
+shot tooltip_tank
+select 6
+wait 10
+shot tooltip_valve
+select 7
+wait 10
+shot tooltip_grate
+select 8
+wait 10
+shot tooltip_bop_seed
+hold farmersdelight:cabbage 8 5
+wait 10
+shot tooltip_fd_seed
+select 1
+tooltip off
+inventory
+wait 20
+shot inventory_seeds
+closegui
+# the analyzer screen (opened with an item in hand, not sneaking)
+item replace entity @s weapon.mainhand with agricraft:journal
+useon 12 -60 4
+wait 20
+shot analyzer_screen
+closegui
+# the journal
+journal minecraft:wheat agricraft:redstodendron croptopia:corn
+wait 20
+shot journal_0
+journalpage 1
+wait 10
+shot journal_1
+journalpage 1
+wait 10
+shot journal_2
+journalpage 1
+wait 10
+shot journal_3
+journalpage 1
+wait 10
+shot journal_4
+journalpage 1
+wait 10
+shot journal_5
+screen none
+# JEI's AgriCraft recipe screens
+jei produce
+wait 20
+shot jei_produce
+screen none
+jei mutation
+wait 20
+shot jei_mutation
+screen none
+jei clipping
+wait 20
+shot jei_clipping
+screen none
+jei requirement
+wait 20
+shot jei_requirement
+screen none
+jeiseed agricraft:redstodendron
+wait 20
+shot jei_seed_redstodendron
+screen none
+wait 10

@@ -16,6 +16,7 @@ upstream's `1.21` branch and adds:
 - the fixes from upstream pull requests [1707](https://github.com/AgriCraft/AgriCraft/pull/1707) and [1709](https://github.com/AgriCraft/AgriCraft/pull/1709)
 - the irrigation system of AgriCraft 3: tanks, channels, valves, sprinklers and grates in any wood, and greenhouses in
   villages
+- a full Brazilian Portuguese (pt-BR) translation, including the Biomes O' Plenty and Farmer's Delight crop packs
 - 52 server GameTests and a scripted client check
 
 [PORTING.md](PORTING.md) lists every change and how to build and test. Upstream AgriCraft is by InfinityRaider and

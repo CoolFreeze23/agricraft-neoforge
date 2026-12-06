@@ -101,13 +101,28 @@ public class SeedAnalyzerScreen extends AbstractContainerScreen<SeedAnalyzerMenu
 			Component domText = Component.literal("" + chromosome.dominant());
 			Component recText = Component.literal("" + chromosome.recessive());
 			int w = this.font.width(domText.getString());
-			guiGraphics.drawString(this.font, geneText, DNA_X + 36, yy, 0, false);
+			this.drawFitted(guiGraphics, geneText, DNA_X + 36, yy, leftPos + this.imageWidth - 6);
 			guiGraphics.drawString(this.font, domText, DNA_X - w - 1, yy, 0, false);
 			guiGraphics.drawString(this.font, recText, DNA_X + 21, yy, 0, false);
 			yy += this.font.lineHeight + 4;
 		}
 		// shape of the dna
 		guiGraphics.blit(GUI, DNA_X, topPos + 26, 186, 0, 19, 73);
+	}
+
+	/** Draws a label, shrunk to end before maxX when it is wider than that (longer stat names in some languages). */
+	private void drawFitted(GuiGraphics guiGraphics, Component text, int x, int y, int maxX) {
+		int width = this.font.width(text);
+		if (width <= maxX - x) {
+			guiGraphics.drawString(this.font, text, x, y, 0, false);
+			return;
+		}
+		float scale = (float) (maxX - x) / width;
+		guiGraphics.pose().pushPose();
+		guiGraphics.pose().translate(x, y + (this.font.lineHeight - 1) * (1 - scale) / 2F, 0);
+		guiGraphics.pose().scale(scale, scale, 1);
+		guiGraphics.drawString(this.font, text, 0, 0, 0, false);
+		guiGraphics.pose().popPose();
 	}
 
 	@Override

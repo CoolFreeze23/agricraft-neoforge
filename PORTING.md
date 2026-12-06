@@ -103,6 +103,18 @@ Not ported:
 - The greenhouse multiblock (glass greenhouses that help crops grow). AgriCraft 3 never finished it.
 - Seed storage. It only exists in AgriCraft 2 (Minecraft 1.12.2); AgriCraft 3 has a placeholder.
 
+## Translations
+
+- **Brazilian Portuguese** (`pt_br`): every text of the mod, plus the seed names and descriptions of the Biomes O'
+  Plenty and Farmer's Delight crop packs (`src/main/resources/resourcepacks/<mod>/assets/<mod>/lang/pt_br.json`).
+  Vanilla plants and blocks use Minecraft's own pt-BR names, and the Biomes O' Plenty seeds use that mod's names.
+  The other packs name their crops through their mods' own translations, so they need no file of their own.
+- The seed analyzer shrinks a stat name that is too wide for its column (Portuguese "Mutatividade", for example).
+- The journal's notice no longer lists irrigation and greenhouses as missing, and a few English typos are fixed.
+- `python tools/check_lang.py` compares every translation with en_us: missing or extra keys, duplicates, and
+  placeholders that differ. Run it after changing en_us.
+- `SMOKE_LANG=pt_br bash tools/smoke.sh tools/smoke/pt_br.txt` runs the client check in Portuguese.
+
 ## Building
 
 Generated data (`src/generated/resources`) is not committed. Run datagen first, then build, as two Gradle calls:

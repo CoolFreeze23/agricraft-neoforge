@@ -14,6 +14,9 @@ if [ ! -f run-smoke/options.txt ]; then
   printf '%s\n' 'onboardAccessibility:false' 'soundCategory_master:0.0' 'pauseOnLostFocus:false' 'narrator:0' 'tutorialStep:none' \
     'skipMultiplayerWarning:true' 'joinedFirstServer:true' 'renderDistance:6' 'simulationDistance:6' 'maxFps:60' 'guiScale:2' > run-smoke/options.txt
 fi
+# SMOKE_LANG: the game language for the run, e.g. pt_br (default en_us)
+sed -i '/^lang:/d' run-smoke/options.txt
+echo "lang:${SMOKE_LANG:-en_us}" >> run-smoke/options.txt
 cp "$SCRIPT" run-smoke/smoke-script.txt
 # GRADLE_ARGS: extra Gradle arguments, e.g. -PnoEmi for a run with JEI's own screens
 run() { ./gradlew runSmokeClient --console=plain ${GRADLE_ARGS:-} > build/smoke.log 2>&1; }
