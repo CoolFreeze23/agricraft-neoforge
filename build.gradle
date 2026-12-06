@@ -70,16 +70,16 @@ runs {
 	}
 
 	client {
-		systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
+		systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
 	}
 
 	server {
-		systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
+		systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
 		argument '--nogui'
 	}
 
 	gameTestServer {
-		systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
+		systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
 	}
 
 	data {
@@ -168,4 +168,10 @@ idea {
 		downloadSources = true
 		downloadJavadoc = true
 	}
+}
+
+// the dev GameTests and their structure stay out of the release jar
+tasks.named('jar') {
+	exclude 'com/agricraft/agricraft/gametest/**'
+	exclude 'data/agricraft/structure/gametest_platform.nbt'
 }
