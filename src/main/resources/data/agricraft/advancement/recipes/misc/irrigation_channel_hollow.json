@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_channel": {
+      "conditions": {
+        "items": [
+          {
+            "items": "agricraft:irrigation_channel"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "agricraft:irrigation_channel_hollow"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_channel"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agricraft:irrigation_channel_hollow"
+    ]
+  }
+}

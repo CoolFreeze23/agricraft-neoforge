@@ -24,6 +24,9 @@ public class ModBlockTagProvider extends BlockTagsProvider {
 	@Override
 	protected void addTags(HolderLookup.Provider provider) {
 		this.tag(BlockTags.MAINTAINS_FARMLAND).add(AgriBlocks.CROP.get());
+		// the irrigation blocks are wooden, as in AgriCraft 3
+		this.tag(BlockTags.MINEABLE_WITH_AXE).add(AgriBlocks.IRRIGATION_TANK.get(), AgriBlocks.IRRIGATION_CHANNEL.get(),
+				AgriBlocks.IRRIGATION_CHANNEL_HOLLOW.get(), AgriBlocks.SPRINKLER.get(), AgriBlocks.GRATE.get());
 		this.tag(Tags.Blocks.VILLAGER_FARMLANDS).add(Blocks.CLAY, Blocks.CRIMSON_NYLIUM, Blocks.MYCELIUM, Blocks.PODZOL, Blocks.SAND, Blocks.SOUL_SAND, Blocks.SOUL_SOIL, Blocks.WARPED_NYLIUM, Blocks.GRAVEL);
 		// Jaslumine needs aluminum ore below its soil: accept mods that spell it "aluminium"
 		this.tag(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores/aluminum")))

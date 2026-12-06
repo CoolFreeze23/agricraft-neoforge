@@ -1,10 +1,12 @@
 package com.agricraft.agricraft.common.irrigation;
 
+import com.agricraft.agricraft.api.tools.magnifying.MagnifyingInspectable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -15,6 +17,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 /**
  * An irrigation tank or channel. Each tick a component that holds water levels it out with its horizontal neighbours:
  * water flows from the higher water level to the lower one. Levels are absolute heights in the world, so water can
@@ -23,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
  * The logic runs on both sides, so the client can animate the water. The server sends the content to the client when
  * it has drifted more than a set amount from what the client last got.
  */
-public abstract class IrrigationComponentBlockEntity extends MaterialBlockEntity {
+public abstract class IrrigationComponentBlockEntity extends MaterialBlockEntity implements MagnifyingInspectable {
 
 	/** In the Nether, a component loses 1% of its capacity each tick, so a full one is dry after 5 seconds. */
 	public static final float NETHER_DRAIN_FRACTION = 0.01F;
@@ -67,6 +71,11 @@ public abstract class IrrigationComponentBlockEntity extends MaterialBlockEntity
 
 	/** @return whether water can flow between this component and the given one, next to it on the given side */
 	public abstract boolean canTransfer(IrrigationComponentBlockEntity other, Direction dir);
+
+	@Override
+	public void addMagnifyingTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+		tooltip.add(Component.translatable("agricraft.tooltip.water", this.getContent(), this.getCapacity()));
+	}
 
 	public int getContent() {
 		return this.content;

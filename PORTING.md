@@ -78,7 +78,7 @@ AgriCraft 4 left out the irrigation system of AgriCraft 3 (Minecraft 1.16.5). Th
     for water.
   - Rain fills the top layer at 5 mB per tick (`rain_fill_rate`).
   - A ladder can be put on a tank.
-  - A broken tank that was at least half full leaves a water source (`tank_spawns_water`), except in the Nether.
+  - A broken tank that was at least half full leaves a water source (`tank_spawns_water_block`), except in the Nether.
 - **Irrigation channels** and **hollow channels** carry water between tanks, channels and sprinklers. Water flows
   towards the lower water surface.
 - **Valves** go on channels. In a channel they are turned by hand; in a hollow channel a redstone signal closes them.
@@ -92,7 +92,8 @@ AgriCraft 4 left out the irrigation system of AgriCraft 3 (Minecraft 1.16.5). Th
   creative tab lists them in every vanilla wood.
 - **Village greenhouses**: villages of all five types can build AgriCraft 3's greenhouse (`greenhouse_spawn_weight`,
   10; 0 turns them off).
-- With Jade, channels show their water and valve, and sprinklers show whether they run.
+- The magnifying glass and Jade show the water in tanks and channels, a channel's valve, and whether a sprinkler runs.
+- Axes are the tool for all of these blocks, and the recipes unlock in the recipe book.
 
 The options are in the `irrigation`, `decoration` and `world` sections of the common config.
 
@@ -116,7 +117,7 @@ The jar is `build/libs/agricraft-1.21.1-4.0.7-alpha.jar`.
 
 ## Tests
 
-46 server GameTests in `com.agricraft.agricraft.gametest` cover:
+52 server GameTests in `com.agricraft.agricraft.gametest` cover:
 
 - planting, with and without crop sticks
 - vanilla seed conversion
@@ -127,7 +128,8 @@ The jar is `build/libs/agricraft-1.21.1-4.0.7-alpha.jar`.
 - lava, redstone output, missing plants and save/load
 - the fixes from the 1.20.1 branch
 - irrigation: tanks joining and splitting, buckets and the fluid handler, rain, channels, valves and redstone,
-  sprinklers, grates, the material recipes, save/load and the village greenhouses
+  sprinklers, grates, the material recipes, save/load, the village greenhouses, evaporation in the Nether, the
+  magnifying glass, and the network codecs a dedicated server uses for the material items and recipes
 
 Run them after `runData`:
 

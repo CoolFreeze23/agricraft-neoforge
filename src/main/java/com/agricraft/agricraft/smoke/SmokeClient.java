@@ -275,6 +275,17 @@ public class SmokeClient {
 				wait = 2;
 			}
 			case "select" -> mc.player.getInventory().selected = Integer.parseInt(args[0]);
+			case "blockdata" -> {
+				// blockdata X Y Z: the server's block state and block entity data at a position, into the report
+				BlockPos pos = pos(args, 0);
+				onServer(mc, player -> {
+					var level = player.serverLevel();
+					var blockEntity = level.getBlockEntity(pos);
+					report.add("blockdata " + parts[1] + " -> " + level.getBlockState(pos)
+							+ (blockEntity == null ? "" : " " + blockEntity.saveWithoutMetadata(level.registryAccess())));
+				});
+				wait = 2;
+			}
 			case "clientuse" -> {
 				// clientuse X Y Z: a right click on the top of a block through the client's own game mode, as a real click goes
 				BlockPos pos = pos(args, 0);

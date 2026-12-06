@@ -11,6 +11,16 @@ import com.agricraft.agricraft.common.irrigation.Materials;
 import com.agricraft.agricraft.common.irrigation.SprinklerBlockEntity;
 import com.agricraft.agricraft.common.registry.AgriBlocks;
 import com.agricraft.agricraft.common.registry.AgriItems;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.Level;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -504,6 +514,135 @@ public class IrrigationGameTests {
 		h.assertTrue(copy.isMultiBlockOrigin(), "the copy should be the origin");
 		// the copy has no level, so read the stored water through the tag
 		h.assertTrue(tag.getInt("content") == 5000, "water not saved: " + tag);
+		h.succeed();
+	}
+
+	// ---------------------------------------------------------------- tools, network, Nether
+
+	/** The irrigation blocks are wooden: axes are the tool for them. */
+	@GameTest(template = PLATFORM)
+	public static void irrigationBlocksMineWithAxe(GameTestHelper h) {
+		for (Block block : List.of(AgriBlocks.IRRIGATION_TANK.get(), AgriBlocks.IRRIGATION_CHANNEL.get(), AgriBlocks.IRRIGATION_CHANNEL_HOLLOW.get(),
+				AgriBlocks.SPRINKLER.get(), AgriBlocks.GRATE.get())) {
+			h.assertTrue(block.defaultBlockState().is(BlockTags.MINEABLE_WITH_AXE), block + " should be mined with an axe");
+			h.assertTrue(new ItemStack(Items.IRON_AXE).getDestroySpeed(block.defaultBlockState()) > 1, "an axe should be fast on " + block);
+		}
+		h.succeed();
+	}
+
+	/** The recipes unlock in the recipe book, like the other AgriCraft recipes. */
+	@GameTest(template = PLATFORM)
+	public static void irrigationRecipesUnlock(GameTestHelper h) {
+		var advancements = h.getLevel().getServer().getAdvancements();
+		for (String recipe : List.of("irrigation_tank", "irrigation_channel", "irrigation_channel_hollow", "sprinkler", "channel_valve", "grate")) {
+			h.assertTrue(advancements.get(ResourceLocation.fromNamespaceAndPath(AgriApi.MOD_ID, "recipes/misc/" + recipe)) != null, "no recipe unlock for " + recipe);
+		}
+		h.succeed();
+	}
+
+	/**
+	 * Items with a material and the material recipes go through the network codecs a dedicated server uses (a
+	 * single player world skips them), and come back the same.
+	 */
+	@GameTest(template = PLATFORM)
+	public static void irrigationNetworkCodecs(GameTestHelper h) {
+		var registries = h.getLevel().registryAccess();
+		ItemStack spruce = Materials.stack(AgriItems.IRRIGATION_TANK.get(), Blocks.SPRUCE_PLANKS);
+		RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries);
+		ItemStack.STREAM_CODEC.encode(buf, spruce);
+		ItemStack back = ItemStack.STREAM_CODEC.decode(buf);
+		h.assertTrue(ItemStack.isSameItemSameComponents(spruce, back), "a spruce tank changed on the network: " + back + " " + Materials.get(back));
+
+		List<RecipeHolder<?>> recipes = new ArrayList<>(h.getLevel().getRecipeManager().getRecipes());
+		int irrigation = 0;
+		for (RecipeHolder<?> holder : recipes) {
+			if (!holder.id().getNamespace().equals(AgriApi.MOD_ID)) {
+				continue;
+			}
+			@SuppressWarnings("unchecked")
+			RecipeSerializer<Recipe<?>> serializer = (RecipeSerializer<Recipe<?>>) holder.value().getSerializer();
+			RegistryFriendlyByteBuf recipeBuf = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries);
+			serializer.streamCodec().encode(recipeBuf, holder.value());
+			Recipe<?> decoded = serializer.streamCodec().decode(recipeBuf);
+			h.assertTrue(decoded.getClass() == holder.value().getClass() && recipeBuf.readableBytes() == 0, "recipe " + holder.id() + " did not survive the network");
+			if (List.of("irrigation_tank", "irrigation_channel", "irrigation_channel_hollow", "grate").contains(holder.id().getPath())) {
+				irrigation++;
+			}
+		}
+		h.assertTrue(irrigation == 4, "expected 4 material recipes, found " + irrigation);
+		// the whole recipe list, as a joining player gets it
+		RegistryFriendlyByteBuf all = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries);
+		ClientboundUpdateRecipesPacket.STREAM_CODEC.encode(all, new ClientboundUpdateRecipesPacket(recipes));
+		ClientboundUpdateRecipesPacket decoded = ClientboundUpdateRecipesPacket.STREAM_CODEC.decode(all);
+		h.assertTrue(decoded.getRecipes().size() == recipes.size(), "recipes were lost in the recipe packet");
+		h.succeed();
+	}
+
+	/** The magnifying glass shows the water in a channel, its valve, and whether a sprinkler runs. */
+	@GameTest(template = PLATFORM)
+	public static void irrigationMagnifyingGlass(GameTestHelper h) {
+		BlockPos pos = new BlockPos(7, 4, 7);
+		h.setBlock(pos, AgriBlocks.IRRIGATION_CHANNEL.get().defaultBlockState().setValue(IrrigationChannelBlock.VALVE, IrrigationChannelBlock.Valve.CLOSED));
+		h.setBlock(pos.below(), AgriBlocks.SPRINKLER.get());
+		channel(h, pos).pushWater(300, true);
+		List<Component> lines = new ArrayList<>();
+		channel(h, pos).addMagnifyingTooltip(lines, false);
+		((SprinklerBlockEntity) h.getBlockEntity(pos.below())).addMagnifyingTooltip(lines, false);
+		List<String> keys = lines.stream().map(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+				? t.getKey() + List.of(t.getArgs()) : c.getString()).toList();
+		h.assertTrue(keys.equals(List.of("agricraft.tooltip.water[300, 500]", "agricraft.tooltip.valve.closed[]", "agricraft.tooltip.sprinkler.idle[]")),
+				"unexpected magnifying glass lines: " + keys);
+		h.succeed();
+	}
+
+	/** In the Nether, the water in a tank evaporates, and a broken tank leaves no water. */
+	@GameTest(template = PLATFORM, batch = "irrigation_nether", timeoutTicks = 200)
+	public static void netherEvaporation(GameTestHelper h) {
+		ServerLevel nether = h.getLevel().getServer().getLevel(Level.NETHER);
+		h.assertTrue(nether != null, "no Nether");
+		BlockPos tankPos = new BlockPos(8, 110, 8);
+		nether.setChunkForced(0, 0, true);
+		nether.setBlock(tankPos.below(), Blocks.NETHERRACK.defaultBlockState(), Block.UPDATE_ALL);
+		nether.setBlock(tankPos, AgriBlocks.IRRIGATION_TANK.get().defaultBlockState(), Block.UPDATE_ALL);
+		IrrigationTankBlockEntity tank = (IrrigationTankBlockEntity) nether.getBlockEntity(tankPos);
+		tank.pushWater(6000, true);
+		h.assertTrue(nether.getBlockState(tankPos).getValue(IrrigationTankBlock.WATER), "the tank should hold water");
+		long start = nether.getGameTime();
+		h.startSequence()
+				.thenWaitUntil(() -> {
+					int content = tank.getContent();
+					h.assertTrue(content > 0 && content < 6000, "the water should be evaporating, the tank has " + content
+							+ " (ticking " + nether.shouldTickBlocksAt(tankPos) + ", forced " + nether.getForcedChunks() + ", Nether ticks "
+							+ (nether.getGameTime() - start) + ", removed " + tank.isRemoved() + ", same BE " + (nether.getBlockEntity(tankPos) == tank) + ")");
+				})
+				.thenExecute(() -> {
+					BlockState state = nether.getBlockState(tankPos);
+					nether.removeBlock(tankPos, false);
+					state.getBlock().destroy(nether, tankPos, state);
+					h.assertTrue(nether.getBlockState(tankPos).isAir(), "a tank broken in the Nether left " + nether.getBlockState(tankPos));
+					nether.setBlock(tankPos.below(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+					nether.setChunkForced(0, 0, false);
+				})
+				.thenSucceed();
+	}
+
+	/** A creative player builds a 2x3x2 tank layer by layer, as in the client check; it must end up as one tank. */
+	@GameTest(template = PLATFORM)
+	public static void tankBuiltByCreativePlayer(GameTestHelper h) {
+		ServerPlayer player = survivalPlayer(h);
+		player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+		ItemStack spruce = Materials.stack(AgriItems.IRRIGATION_TANK.get(), Blocks.SPRUCE_PLANKS);
+		spruce.setCount(64);
+		for (int y = 2; y <= 4; y++) {
+			for (BlockPos column : List.of(new BlockPos(6, 0, 6), new BlockPos(7, 0, 6), new BlockPos(6, 0, 7), new BlockPos(7, 0, 7))) {
+				place(h, player, spruce, column.atY(y));
+			}
+		}
+		remove(h, player);
+		for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(6, 2, 6), new BlockPos(7, 4, 7))) {
+			IrrigationTankBlockEntity tank = tank(h, pos);
+			h.assertTrue(tank.getMultiBlockVolume() == 12, "tank at " + pos.immutable() + " is not part of the 2x3x2 tank: " + tank.getMultiBlockMin() + " to " + tank.getMultiBlockMax());
+		}
 		h.succeed();
 	}
 }

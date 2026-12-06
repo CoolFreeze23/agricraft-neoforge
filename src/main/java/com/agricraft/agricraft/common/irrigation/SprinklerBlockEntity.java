@@ -1,12 +1,14 @@
 package com.agricraft.agricraft.common.irrigation;
 
 import com.agricraft.agricraft.api.config.AgriCraftConfig;
+import com.agricraft.agricraft.api.tools.magnifying.MagnifyingInspectable;
 import com.agricraft.agricraft.common.registry.AgriBlockEntities;
 import com.agricraft.agricraft.common.registry.AgriParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -22,13 +24,14 @@ import net.minecraft.world.level.block.SugarCaneBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.function.IntSupplier;
 
 /**
  * A sprinkler hangs under an irrigation channel and takes water from it. While it has water it waters a 7x7 area
  * below it, one column per tick: farmland gets wet and plants have a chance to grow.
  */
-public class SprinklerBlockEntity extends MaterialBlockEntity {
+public class SprinklerBlockEntity extends MaterialBlockEntity implements MagnifyingInspectable {
 
 	private static final int WORK_HEIGHT = 5;
 	private static final int WORK_RADIUS = 3;
@@ -52,6 +55,11 @@ public class SprinklerBlockEntity extends MaterialBlockEntity {
 
 	public SprinklerBlockEntity(BlockPos pos, BlockState state) {
 		super(AgriBlockEntities.SPRINKLER.get(), pos, state);
+	}
+
+	@Override
+	public void addMagnifyingTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+		tooltip.add(Component.translatable(this.active ? "agricraft.tooltip.sprinkler.active" : "agricraft.tooltip.sprinkler.idle"));
 	}
 
 	public boolean isActive() {

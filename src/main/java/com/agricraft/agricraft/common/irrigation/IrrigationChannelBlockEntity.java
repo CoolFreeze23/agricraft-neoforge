@@ -5,9 +5,12 @@ import com.agricraft.agricraft.common.block.IrrigationChannelBlock;
 import com.agricraft.agricraft.common.registry.AgriBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * An irrigation channel, normal or hollow. Water flows between channels and tanks of the same material, unless the
@@ -33,6 +36,14 @@ public class IrrigationChannelBlockEntity extends IrrigationComponentBlockEntity
 	public IrrigationChannelBlock.Valve getValve() {
 		BlockState state = this.getBlockState();
 		return state.hasProperty(IrrigationChannelBlock.VALVE) ? state.getValue(IrrigationChannelBlock.VALVE) : IrrigationChannelBlock.Valve.NONE;
+	}
+
+	@Override
+	public void addMagnifyingTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+		super.addMagnifyingTooltip(tooltip, isPlayerSneaking);
+		if (this.hasValve()) {
+			tooltip.add(Component.translatable(this.isOpen() ? "agricraft.tooltip.valve.open" : "agricraft.tooltip.valve.closed"));
+		}
 	}
 
 	public boolean hasValve() {
