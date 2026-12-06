@@ -1,7 +1,7 @@
 # AgriCraft for NeoForge 1.21.1: changes on this branch
 
 Branch `neoforge-1.21.1` starts from the upstream `1.21` branch with the "Create harvester" pull request
-(AgriCraft/AgriCraft#1710: NeoForge 21.1.255, NeoGradle 7.0.192, version 4.0.7-alpha) and adds the following.
+([AgriCraft#1710](https://github.com/AgriCraft/AgriCraft/pull/1710): NeoForge 21.1.255, NeoGradle 7.0.192, version 4.0.7-alpha) and adds the following.
 
 ## Compatibility
 
@@ -43,9 +43,9 @@ Branch `neoforge-1.21.1` starts from the upstream `1.21` branch with the "Create
 
 ## Fixes from open upstream pull requests
 
-- AgriCraft/AgriCraft#1709: bone meal on a fungus crop no longer crashes the client.
-- AgriCraft/AgriCraft#1707: the block-below requirement in JEI and EMI (above).
-- AgriCraft/AgriCraft#1592: Pam's chia mutation parent. The `1.21` branch already had this fix.
+- [AgriCraft#1709](https://github.com/AgriCraft/AgriCraft/pull/1709): bone meal on a fungus crop no longer crashes the client.
+- [AgriCraft#1707](https://github.com/AgriCraft/AgriCraft/pull/1707): the block-below requirement in JEI and EMI (above).
+- [AgriCraft#1592](https://github.com/AgriCraft/AgriCraft/pull/1592): Pam's chia mutation parent. The `1.21` branch already had this fix.
 
 ## Building
 

@@ -11,7 +11,7 @@ upstream's `1.21` branch and adds:
 - data fixes for Croptopia and Farming for Blockheads, and bone meal no longer grows Mystical Agriculture crops
 - fixes for crashes and lost items around missing plants, unknown seeds and plantless crops
 - recipe viewer fixes: EMI tells seeds apart, and JEI and EMI show the block a plant needs under its soil
-- the fixes from upstream pull requests #1707 and #1709
+- the fixes from upstream pull requests [1707](https://github.com/AgriCraft/AgriCraft/pull/1707) and [1709](https://github.com/AgriCraft/AgriCraft/pull/1709)
 - 26 server GameTests and a scripted client check
 
 [PORTING.md](PORTING.md) lists every change and how to build and test. Upstream AgriCraft is by InfinityRaider and
