@@ -38,6 +38,14 @@ Branch `neoforge-1.21.1` starts from the upstream `1.21` branch with the "Create
 ## Recipe viewers
 
 - EMI tells seeds apart by species. Before, looking up any seed in EMI listed the recipes of every plant (575 of them).
+- The growth requirement page in JEI and EMI shows the block a plant needs under its soil (for example redstone ore
+  for Redstodendron), with its required block states, and names it on hover.
+
+## Fixes from open upstream pull requests
+
+- AgriCraft/AgriCraft#1709: bone meal on a fungus crop no longer crashes the client.
+- AgriCraft/AgriCraft#1707: the block-below requirement in JEI and EMI (above).
+- AgriCraft/AgriCraft#1592: Pam's chia mutation parent. The `1.21` branch already had this fix.
 
 ## Building
 
@@ -82,5 +90,6 @@ The platform's floor is at relative y=1, so test crops stand at y=2.
   JEI recipe screens, taking screenshots along the way
 
 Results go to `run-smoke/smoke-out` (`report.txt` and screenshots). `GRADLE_ARGS=-PnoEmi` runs it without EMI, so JEI's
-own screens open. `tools/smoke/emi.txt` checks how EMI lists the seeds. Like the GameTests, the client is left out of
+own screens open. `tools/smoke/emi.txt` checks how EMI lists the seeds. `tools/smoke/upstream-fixes.txt` uses bone
+meal on a fungus crop through the client and opens the growth requirement pages. Like the GameTests, the client is left out of
 the release jar.

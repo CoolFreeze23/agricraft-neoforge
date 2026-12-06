@@ -51,6 +51,19 @@ public class SmokeJeiPlugin implements IModPlugin {
 		return recipes + " recipes";
 	}
 
+	static String showRequirement(String species) {
+		if (runtime == null) {
+			return "no JEI runtime";
+		}
+		ItemStack seed = SmokeClient.seedOf(species);
+		var focus = runtime.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.INPUT, VanillaTypes.ITEM_STACK, seed);
+		var category = runtime.getRecipeManager().getRecipeCategory(CropRequirementCategory.TYPE);
+		List<CropRequirementCategory.Recipe> recipes = runtime.getRecipeManager().createRecipeLookup(CropRequirementCategory.TYPE)
+				.limitFocus(List.of(focus)).get().toList();
+		runtime.getRecipesGui().showRecipes(category, recipes, List.of(focus));
+		return recipes.size() + " recipes";
+	}
+
 	static String showSeed(Minecraft mc, String species) {
 		if (runtime == null) {
 			return "no JEI runtime";

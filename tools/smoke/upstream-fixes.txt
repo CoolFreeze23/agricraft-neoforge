@@ -1,0 +1,30 @@
+# Bone meal on a young crimson fungus crop sitting on nylium, clicked through the client (upstream issue 1708),
+# then the growth requirement pages of a plant that needs a block under its soil and one that does not.
+plant 2 -60 2 minecraft:crimson_fungus 2 soil=minecraft:crimson_nylium
+item replace entity @s weapon.mainhand with minecraft:bone_meal 64
+tp @s 2 -59 0 facing 2 -60 2
+wait 20
+clientuse 2 -60 2
+clientuse 2 -60 2
+clientuse 2 -60 2
+clientuse 2 -60 2
+clientuse 2 -60 2
+clientuse 2 -60 2
+clientuse 2 -60 2
+clientuse 2 -60 2
+clientuse 2 -60 2
+clientuse 2 -60 2
+wait 20
+hud off
+shot fungus_after_bone_meal
+hud on
+jeireq agricraft:redstodendron
+emireq agricraft:redstodendron
+wait 40
+shot requirement_redstodendron
+screen none
+jeireq minecraft:wheat
+emireq minecraft:wheat
+wait 40
+shot requirement_wheat
+screen none

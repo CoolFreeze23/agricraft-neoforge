@@ -80,7 +80,8 @@ import java.util.function.Function;
  * and a name, then plays a script. A script line is a server command, or one of:
  * wait N, shot NAME, hud on|off, view 0|1|2, report TEXT, tooltip on|off, closegui, inventory, screen pause|none,
  * hold SPECIES [SLOT] [STAT], select SLOT,
- * plant X Y Z SPECIES STAGE|max [bare] [iron|obsidian], weed X Y Z STAGE, useon X Y Z [sneak],
+ * plant X Y Z SPECIES STAGE|max [bare] [iron|obsidian] [soil=BLOCK], weed X Y Z STAGE, useon X Y Z [sneak], clientuse X Y Z,
+ * jeireq SPECIES, emireq SPECIES,
  * journal SPECIES..., journalpage N, jei produce|mutation|clipping|requirement, jeiseed SPECIES, emi SPECIES.
  */
 @Mod(value = AgriApi.MOD_ID, dist = Dist.CLIENT)
@@ -216,11 +217,17 @@ public class SmokeClient {
 				String species = args[3];
 				String stageArg = args[4];
 				boolean bare = List.of(args).contains("bare");
+				Block soilBlock = List.of(args).stream().filter(a -> a.startsWith("soil=")).findFirst()
+						.map(a -> BuiltInRegistries.BLOCK.get(ResourceLocation.parse(a.substring(5)))).orElse(Blocks.FARMLAND);
 				CropStickVariant variant = List.of(args).contains("iron") ? CropStickVariant.IRON
 						: List.of(args).contains("obsidian") ? CropStickVariant.OBSIDIAN : CropStickVariant.WOODEN;
 				onServer(mc, player -> {
 					ServerLevel level = player.serverLevel();
-					level.setBlockAndUpdate(pos.below(), Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE));
+					BlockState soilState = soilBlock.defaultBlockState();
+					if (soilBlock == Blocks.FARMLAND) {
+						soilState = soilState.setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE);
+					}
+					level.setBlockAndUpdate(pos.below(), soilState);
 					level.setBlockAndUpdate(pos, AgriBlocks.CROP.get().defaultBlockState()
 							.setValue(CropBlock.CROP_STATE, bare ? CropState.PLANT : CropState.SINGLE_STICKS)
 							.setValue(CropBlock.STICK_VARIANT, variant));
@@ -268,6 +275,22 @@ public class SmokeClient {
 				wait = 2;
 			}
 			case "select" -> mc.player.getInventory().selected = Integer.parseInt(args[0]);
+			case "clientuse" -> {
+				// clientuse X Y Z: a right click on the top of a block through the client's own game mode, as a real click goes
+				BlockPos pos = pos(args, 0);
+				var hit = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
+				var result = mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+				report.add("clientuse " + parts[1] + " -> " + result);
+				wait = 5;
+			}
+			case "jeireq" -> {
+				report.add(ModList.get().isLoaded("jei") ? "jeireq " + args[0] + " -> " + SmokeJeiPlugin.showRequirement(args[0]) : "jei not loaded");
+				wait = 10;
+			}
+			case "emireq" -> {
+				report.add(ModList.get().isLoaded("emi") ? "emireq " + args[0] + " -> " + SmokeEmi.showRequirement(args[0]) : "emi not loaded");
+				wait = 10;
+			}
 			case "useon" -> {
 				// the player uses the held item on the top of a block, as a client click would (sneak: while sneaking)
 				BlockPos pos = pos(args, 0);
