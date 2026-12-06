@@ -1,0 +1,445 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "direction": "x",
+        "offset": "near"
+      },
+      "apply": {
+        "model": "agricraft:block/grate/x_near",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "direction": "x",
+        "offset": "mid"
+      },
+      "apply": {
+        "model": "agricraft:block/grate/x_mid",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "direction": "x",
+        "offset": "far"
+      },
+      "apply": {
+        "model": "agricraft:block/grate/x_far",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "direction": "y",
+        "offset": "near"
+      },
+      "apply": {
+        "model": "agricraft:block/grate/y_near",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "direction": "y",
+        "offset": "mid"
+      },
+      "apply": {
+        "model": "agricraft:block/grate/y_mid",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "direction": "y",
+        "offset": "far"
+      },
+      "apply": {
+        "model": "agricraft:block/grate/y_far",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "direction": "z",
+        "offset": "near"
+      },
+      "apply": {
+        "model": "agricraft:block/grate/z_near"
+      }
+    },
+    {
+      "when": {
+        "direction": "z",
+        "offset": "mid"
+      },
+      "apply": {
+        "model": "agricraft:block/grate/z_mid"
+      }
+    },
+    {
+      "when": {
+        "direction": "z",
+        "offset": "far"
+      },
+      "apply": {
+        "model": "agricraft:block/grate/z_far"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "x",
+            "offset": "near",
+            "vines": "front"
+          },
+          {
+            "direction": "x",
+            "offset": "near",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/x_vine_near_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "x",
+            "offset": "near",
+            "vines": "back"
+          },
+          {
+            "direction": "x",
+            "offset": "near",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/x_vine_near_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "x",
+            "offset": "mid",
+            "vines": "front"
+          },
+          {
+            "direction": "x",
+            "offset": "mid",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/x_vine_mid_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "x",
+            "offset": "mid",
+            "vines": "back"
+          },
+          {
+            "direction": "x",
+            "offset": "mid",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/x_vine_mid_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "x",
+            "offset": "far",
+            "vines": "front"
+          },
+          {
+            "direction": "x",
+            "offset": "far",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/x_vine_far_front",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "x",
+            "offset": "far",
+            "vines": "back"
+          },
+          {
+            "direction": "x",
+            "offset": "far",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/x_vine_far_back",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "y",
+            "offset": "near",
+            "vines": "front"
+          },
+          {
+            "direction": "y",
+            "offset": "near",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/y_vine_near_front",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "y",
+            "offset": "near",
+            "vines": "back"
+          },
+          {
+            "direction": "y",
+            "offset": "near",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/y_vine_near_back",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "y",
+            "offset": "mid",
+            "vines": "front"
+          },
+          {
+            "direction": "y",
+            "offset": "mid",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/y_vine_mid_front",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "y",
+            "offset": "mid",
+            "vines": "back"
+          },
+          {
+            "direction": "y",
+            "offset": "mid",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/y_vine_mid_back",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "y",
+            "offset": "far",
+            "vines": "front"
+          },
+          {
+            "direction": "y",
+            "offset": "far",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/y_vine_far_front",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "y",
+            "offset": "far",
+            "vines": "back"
+          },
+          {
+            "direction": "y",
+            "offset": "far",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/y_vine_far_back",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "z",
+            "offset": "near",
+            "vines": "front"
+          },
+          {
+            "direction": "z",
+            "offset": "near",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/z_vine_near_front"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "z",
+            "offset": "near",
+            "vines": "back"
+          },
+          {
+            "direction": "z",
+            "offset": "near",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/z_vine_near_back"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "z",
+            "offset": "mid",
+            "vines": "front"
+          },
+          {
+            "direction": "z",
+            "offset": "mid",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/z_vine_mid_front"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "z",
+            "offset": "mid",
+            "vines": "back"
+          },
+          {
+            "direction": "z",
+            "offset": "mid",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/z_vine_mid_back"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "z",
+            "offset": "far",
+            "vines": "front"
+          },
+          {
+            "direction": "z",
+            "offset": "far",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/z_vine_far_front"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "direction": "z",
+            "offset": "far",
+            "vines": "back"
+          },
+          {
+            "direction": "z",
+            "offset": "far",
+            "vines": "both"
+          }
+        ]
+      },
+      "apply": {
+        "model": "agricraft:block/grate/z_vine_far_back"
+      }
+    }
+  ]
+}

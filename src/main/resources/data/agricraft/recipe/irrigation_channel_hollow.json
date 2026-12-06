@@ -1,0 +1,21 @@
+{
+  "type": "agricraft:material_shaped",
+  "category": "misc",
+  "pattern": [
+    "ccc",
+    "cpc",
+    "ccc"
+  ],
+  "key": {
+    "c": {
+      "item": "agricraft:irrigation_channel"
+    },
+    "p": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "agricraft:irrigation_channel_hollow",
+    "count": 8
+  }
+}

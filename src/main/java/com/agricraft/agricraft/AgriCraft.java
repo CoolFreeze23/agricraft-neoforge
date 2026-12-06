@@ -8,7 +8,9 @@ import com.agricraft.agricraft.common.commands.DumpRegistriesCommand;
 import com.agricraft.agricraft.common.commands.GiveSeedCommand;
 import com.agricraft.agricraft.common.handler.DenyBonemeal;
 import com.agricraft.agricraft.common.handler.VanillaSeedConversion;
+import com.agricraft.agricraft.common.registry.AgriBlockEntities;
 import com.agricraft.agricraft.common.registry.AgriRegistries;
+import com.agricraft.agricraft.common.world.VillageGreenhouses;
 import com.agricraft.agricraft.compat.sereneseason.SereneSeasonPlugin;
 import com.mojang.logging.LogUtils;
 import net.minecraft.network.chat.Component;
@@ -33,6 +35,8 @@ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -56,6 +60,7 @@ public class AgriCraft {
 		LOGGER.info("Intializing API for " + AgriApi.MOD_ID);
 		bus.addListener(AgriCraft::onCommonSetup);
 		bus.addListener(AgriCraft::onAddPackFinders);
+		bus.addListener(AgriCraft::onRegisterCapabilities);
 		if (ModList.get().isLoaded(PneumaticCraftPlugin.ID)) {
 			bus.addListener(PneumaticCraftPlugin::register);
 		}
@@ -64,6 +69,7 @@ public class AgriCraft {
 		}
 		NeoForge.EVENT_BUS.addListener(AgriCraft::onRegisterCommands);
 		NeoForge.EVENT_BUS.addListener(AgriCraft::onRightClick);
+		NeoForge.EVENT_BUS.addListener(VillageGreenhouses::onServerAboutToStart);
 		modContainer.registerConfig(ModConfig.Type.COMMON, AgriCraftConfig.SPEC);
 		if (FMLEnvironment.dist.isClient()) {
 			modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
@@ -74,6 +80,11 @@ public class AgriCraft {
 		if (ModList.get().isLoaded(SereneSeasonPlugin.ID)) {
 			SereneSeasonPlugin.init();
 		}
+	}
+
+	public static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
+		// irrigation tanks hold water for pipes and pumps of other mods
+		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, AgriBlockEntities.IRRIGATION_TANK.get(), (tank, side) -> tank);
 	}
 
 	public static void onRegisterCommands(RegisterCommandsEvent event) {

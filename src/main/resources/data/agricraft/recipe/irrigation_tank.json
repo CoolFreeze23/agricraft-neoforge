@@ -1,0 +1,18 @@
+{
+  "type": "agricraft:material_shaped",
+  "category": "misc",
+  "pattern": [
+    "p p",
+    "p p",
+    "ppp"
+  ],
+  "key": {
+    "p": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "agricraft:irrigation_tank",
+    "count": 4
+  }
+}

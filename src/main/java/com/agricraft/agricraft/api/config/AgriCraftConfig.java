@@ -131,8 +131,48 @@ public final class AgriCraftConfig {
 			.comment("Set to false to disable harvesting AgriCraft crops with Create mechanical harvesters")
 			.define("enable_create", true);
 
+	public static final ModConfigSpec.IntValue TANK_CAPACITY = BUILDER.pop().push("irrigation")
+			.comment("The capacity (in mB) of one irrigation tank block")
+			.defineInRange("tank_capacity", 8000, 1000, 40000);
+	public static final ModConfigSpec.IntValue CHANNEL_CAPACITY = BUILDER
+			.comment("The capacity (in mB) of one irrigation channel block")
+			.defineInRange("channel_capacity", 500, 50, 2000);
+	public static final ModConfigSpec.IntValue RAIN_FILL_RATE = BUILDER
+			.comment("The rate (in mB per tick) at which each top block of a tank collects water while it rains on it (0 disables filling from rainfall)")
+			.defineInRange("rain_fill_rate", 5, 0, 50);
+	public static final ModConfigSpec.BooleanValue TANK_SPAWNS_WATER = BUILDER
+			.comment("Set to false to stop a broken tank block from leaving a water block behind when it was at least half full")
+			.define("tank_spawns_water_block", true);
+	public static final ModConfigSpec.IntValue SPRINKLE_INTERVAL = BUILDER
+			.comment("The minimum number of ticks between successive passes of a sprinkler over its area")
+			.defineInRange("sprinkle_interval", 40, 1, 1200);
+	public static final ModConfigSpec.DoubleValue SPRINKLE_GROWTH_CHANCE = BUILDER
+			.comment("On every pass, each plant in a sprinkler's range has this chance to get a growth tick")
+			.defineInRange("sprinkle_growth_chance", 0.2, 0.0, 1.0);
+	public static final ModConfigSpec.IntValue SPRINKLER_WATER_USAGE = BUILDER
+			.comment("The water a sprinkler uses (in mB per second). A sprinkler pauses when it does not get enough water.")
+			.defineInRange("sprinkler_water_usage", 10, 0, 1000);
+
+	public static final ModConfigSpec.BooleanValue GRATES_CLIMBABLE = BUILDER.pop().push("decoration")
+			.comment("Set to false to stop entities from climbing upright grates")
+			.define("grates_climbable", true);
+
+	public static final ModConfigSpec.IntValue GREENHOUSE_SPAWN_WEIGHT = BUILDER.pop().push("world")
+			.comment("The weight of greenhouses among village houses (0 disables greenhouses in villages)")
+			.defineInRange("greenhouse_spawn_weight", 10, 0, 1000);
+
 	/** Reads a boolean config value, falling back to the default before the config file is loaded. */
 	public static boolean get(ModConfigSpec.BooleanValue value) {
+		return SPEC.isLoaded() ? value.get() : value.getDefault();
+	}
+
+	/** Reads an integer config value, falling back to the default before the config file is loaded. */
+	public static int get(ModConfigSpec.IntValue value) {
+		return SPEC.isLoaded() ? value.get() : value.getDefault();
+	}
+
+	/** Reads a decimal config value, falling back to the default before the config file is loaded. */
+	public static double get(ModConfigSpec.DoubleValue value) {
 		return SPEC.isLoaded() ? value.get() : value.getDefault();
 	}
 

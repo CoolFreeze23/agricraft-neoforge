@@ -1,0 +1,18 @@
+{
+  "type": "agricraft:material_shaped",
+  "category": "building",
+  "pattern": [
+    "p p",
+    " p ",
+    "p p"
+  ],
+  "key": {
+    "p": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "agricraft:grate",
+    "count": 15
+  }
+}

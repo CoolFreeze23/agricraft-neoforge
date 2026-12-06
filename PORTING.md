@@ -68,6 +68,40 @@ on `1.21` (particles, crop shapes, clipper and pamhc2crops mutation fixes).
   replacement for the old `nbt` field). A product's items get that data; a seed item must have it to count.
 - `/agricraft_dump complexities` lists each plant's mutation complexity.
 
+## Irrigation from AgriCraft 3
+
+AgriCraft 4 left out the irrigation system of AgriCraft 3 (Minecraft 1.16.5). This branch ports it:
+
+- **Irrigation tanks** hold 8000 mB of water per block. Tanks of the same wood that fill a box join into one tank, of
+  up to 4096 blocks. Breaking a block splits the tank again, and every part keeps the water up to the same height.
+  - Buckets and other fluid containers fill and empty tanks, and so do other mods' pipes: the tank is a fluid handler
+    for water.
+  - Rain fills the top layer at 5 mB per tick (`rain_fill_rate`).
+  - A ladder can be put on a tank.
+  - A broken tank that was at least half full leaves a water source (`tank_spawns_water`), except in the Nether.
+- **Irrigation channels** and **hollow channels** carry water between tanks, channels and sprinklers. Water flows
+  towards the lower water surface.
+- **Valves** go on channels. In a channel they are turned by hand; in a hollow channel a redstone signal closes them.
+- **Sprinklers** hang under a channel and use 10 mB of water a second (`sprinkler_water_usage`). They water a 7x7 area
+  up to 5 blocks down: farmland is kept wet, and plants get extra growth ticks (`sprinkle_growth_chance`, 20%).
+- **Grates** are decorative. A standing grate can be climbed (`grates_climbable`). Vines go on either side and come off
+  with clippers.
+- In the Nether, the water in tanks and channels evaporates.
+- Tanks, channels and grates are made from any planks and keep the wood they were made from (item data
+  `agricraft:material`; oak items carry none, so they stack with plain ones). The recipes are AgriCraft 3's. The
+  creative tab lists them in every vanilla wood.
+- **Village greenhouses**: villages of all five types can build AgriCraft 3's greenhouse (`greenhouse_spawn_weight`,
+  10; 0 turns them off).
+- With Jade, channels show their water and valve, and sprinklers show whether they run.
+
+The options are in the `irrigation`, `decoration` and `world` sections of the common config.
+
+Not ported:
+
+- AgriCraft 3's own fluid for the water inside tanks. You cannot swim in a tank.
+- The greenhouse multiblock (glass greenhouses that help crops grow). AgriCraft 3 never finished it.
+- Seed storage. It only exists in AgriCraft 2 (Minecraft 1.12.2); AgriCraft 3 has a placeholder.
+
 ## Building
 
 Generated data (`src/generated/resources`) is not committed. Run datagen first, then build, as two Gradle calls:
@@ -82,7 +116,7 @@ The jar is `build/libs/agricraft-1.21.1-4.0.7-alpha.jar`.
 
 ## Tests
 
-31 server GameTests in `com.agricraft.agricraft.gametest` cover:
+46 server GameTests in `com.agricraft.agricraft.gametest` cover:
 
 - planting, with and without crop sticks
 - vanilla seed conversion
@@ -92,6 +126,8 @@ The jar is `build/libs/agricraft-1.21.1-4.0.7-alpha.jar`.
 - the clipper, trowel, seed bag and seed analyzer
 - lava, redstone output, missing plants and save/load
 - the fixes from the 1.20.1 branch
+- irrigation: tanks joining and splitting, buckets and the fluid handler, rain, channels, valves and redstone,
+  sprinklers, grates, the material recipes, save/load and the village greenhouses
 
 Run them after `runData`:
 
@@ -113,5 +149,6 @@ The platform's floor is at relative y=1, so test crops stand at y=2.
 
 Results go to `run-smoke/smoke-out` (`report.txt` and screenshots). `GRADLE_ARGS=-PnoEmi` runs it without EMI, so JEI's
 own screens open. `tools/smoke/emi.txt` checks how EMI lists the seeds. `tools/smoke/upstream-fixes.txt` uses bone
-meal on a fungus crop through the client and opens the growth requirement pages. Like the GameTests, the client is left out of
+meal on a fungus crop through the client and opens the growth requirement pages. `tools/smoke/irrigation.txt` builds a
+tank, channels, a valve, a sprinkler and grates, and turns the valve through the client. Like the GameTests, the client is left out of
 the release jar.

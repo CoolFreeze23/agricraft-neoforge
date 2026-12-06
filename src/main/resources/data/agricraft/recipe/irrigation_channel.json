@@ -1,0 +1,16 @@
+{
+  "type": "agricraft:material_shaped",
+  "category": "misc",
+  "pattern": [
+    "t"
+  ],
+  "key": {
+    "t": {
+      "item": "agricraft:irrigation_tank"
+    }
+  },
+  "result": {
+    "id": "agricraft:irrigation_channel",
+    "count": 8
+  }
+}

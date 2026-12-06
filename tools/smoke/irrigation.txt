@@ -1,0 +1,85 @@
+# Irrigation: a 2x3x2 spruce tank feeding a spruce channel line with a valve and a hollow channel, a sprinkler over
+# wheat, and birch grates with vines. The flat world's grass is at y=-61.
+gamerule doMobSpawning false
+time set 6000
+weather clear
+gamemode creative
+# the tank, placed block by block so it joins up
+item replace entity @s weapon.mainhand with agricraft:irrigation_tank[agricraft:material="minecraft:spruce_planks"] 64
+useon 0 -61 0
+useon 1 -61 0
+useon 0 -61 1
+useon 1 -61 1
+useon 0 -60 0
+useon 1 -60 0
+useon 0 -60 1
+useon 1 -60 1
+useon 0 -59 0
+useon 1 -59 0
+useon 0 -59 1
+useon 1 -59 1
+# channels along the top layer, on stone that is taken away again
+fill 2 -60 0 8 -59 0 minecraft:stone
+item replace entity @s weapon.mainhand with agricraft:irrigation_channel[agricraft:material="minecraft:spruce_planks"] 64
+useon 2 -59 0
+useon 3 -59 0
+useon 4 -59 0
+useon 5 -59 0
+useon 6 -59 0
+item replace entity @s weapon.mainhand with agricraft:irrigation_channel_hollow[agricraft:material="minecraft:spruce_planks"] 64
+useon 7 -59 0
+item replace entity @s weapon.mainhand with agricraft:irrigation_channel[agricraft:material="minecraft:spruce_planks"] 64
+useon 8 -59 0
+fill 2 -60 0 8 -59 0 minecraft:air
+item replace entity @s weapon.mainhand with agricraft:channel_valve 4
+useon 4 -58 0
+# a sprinkler over wheat on dry farmland
+setblock 8 -59 0 agricraft:sprinkler
+fill 5 -61 -3 11 -61 3 minecraft:farmland[moisture=0]
+fill 5 -60 -3 11 -60 3 minecraft:wheat replace minecraft:air
+# grates
+setblock 0 -60 4 agricraft:grate[direction=x,offset=mid,vines=none]{material:"minecraft:birch_planks"}
+setblock 1 -60 4 agricraft:grate[direction=x,offset=mid,vines=front]{material:"minecraft:birch_planks"}
+setblock 2 -60 4 agricraft:grate[direction=x,offset=mid,vines=both]{material:"minecraft:birch_planks"}
+setblock 3 -60 4 agricraft:grate[direction=y,offset=near,vines=both]{material:"minecraft:dark_oak_planks"}
+# water: two buckets through the client, then fill most of the tank
+item replace entity @s weapon.mainhand with minecraft:water_bucket
+tp @s 4 -57 6 facing 1 -59 0
+wait 20
+clientuse 0 -58 0
+clientuse 1 -58 1
+data merge block 0 -60 0 {content:96000}
+item replace entity @s weapon.mainhand with minecraft:air
+setblock 5 -56 8 minecraft:barrier
+tp @s 5 -55 8 facing 3 -59 0
+wait 160
+hud off
+shot irrigation_overview
+setblock 4 -55 4 minecraft:barrier
+tp @s 4 -54 4 facing 3 -58 0
+wait 20
+shot irrigation_water
+# close the valve by hand, through the client, and catch the wheel turning
+setblock 4 -57 2 minecraft:barrier
+tp @s 4.5 -56 2.5 facing 4.5 -58 0.5
+wait 20
+shot valve_open
+clientuse 4 -58 0
+wait 8
+shot valve_turning
+wait 40
+shot valve_closed
+# the sprinkler at work
+setblock 10 -59 3 minecraft:barrier
+tp @s 10 -58 3 facing 8 -59 0
+wait 60
+shot sprinkler
+setblock 9 -57 2 minecraft:barrier
+tp @s 9.5 -56 2.5 facing 7.5 -58 0.5
+wait 20
+shot channel_end
+setblock 1 -60 7 minecraft:barrier
+tp @s 1 -59 7 facing 1 -60 4
+wait 20
+shot grates
+hud on

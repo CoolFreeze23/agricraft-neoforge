@@ -14,7 +14,9 @@ upstream's `1.21` branch and adds:
 - the fixes made on upstream's 1.20.1 branch after 1.21 split off, such as the seed analyzer keeping seed stacks
   and cactus and sugar cane placing the vanilla way
 - the fixes from upstream pull requests [1707](https://github.com/AgriCraft/AgriCraft/pull/1707) and [1709](https://github.com/AgriCraft/AgriCraft/pull/1709)
-- 31 server GameTests and a scripted client check
+- the irrigation system of AgriCraft 3: tanks, channels, valves, sprinklers and grates in any wood, and greenhouses in
+  villages
+- 46 server GameTests and a scripted client check
 
 [PORTING.md](PORTING.md) lists every change and how to build and test. Upstream AgriCraft is by InfinityRaider and
 contributors, under the MIT license (see [LICENSE](LICENSE)).

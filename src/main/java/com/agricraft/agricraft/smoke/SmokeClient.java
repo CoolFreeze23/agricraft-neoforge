@@ -406,6 +406,9 @@ public class SmokeClient {
 				}
 			}
 		}
+		if (standalone(mc, ResourceLocation.fromNamespaceAndPath(AgriApi.MOD_ID, "block/channel/valve_wheel")) == missing) {
+			report.add("MISSING VALVE WHEEL MODEL");
+		}
 		report.add("checked " + items + " items and " + states + " block states");
 	}
 

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "brb",
+    " b ",
+    " i "
+  ],
+  "key": {
+    "r": {
+      "tag": "c:dyes/red"
+    },
+    "b": {
+      "item": "minecraft:iron_bars"
+    },
+    "i": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "result": {
+    "id": "agricraft:channel_valve",
+    "count": 1
+  }
+}

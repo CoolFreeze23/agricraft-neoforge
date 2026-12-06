@@ -4,16 +4,32 @@ import com.agricraft.agricraft.AgriClientApiImpl;
 import com.agricraft.agricraft.api.AgriApi;
 import com.agricraft.agricraft.api.AgriClientApi;
 import com.agricraft.agricraft.client.ber.CropBlockEntityRenderer;
+import com.agricraft.agricraft.client.ber.IrrigationChannelRenderer;
+import com.agricraft.agricraft.client.ber.IrrigationTankRenderer;
+import com.agricraft.agricraft.client.ber.SprinklerRenderer;
+import com.agricraft.agricraft.client.model.MaterialBakedModel;
+import com.agricraft.agricraft.client.particle.SprinklerParticle;
 import com.agricraft.agricraft.client.ber.SeedAnalyzerEntityRenderer;
 import com.agricraft.agricraft.client.bewlr.AgriSeedBEWLR;
 import com.agricraft.agricraft.client.gui.MagnifyingGlassOverlay;
 import com.agricraft.agricraft.client.gui.SeedAnalyzerScreen;
+import com.agricraft.agricraft.common.irrigation.SprinklerBlockEntity;
 import com.agricraft.agricraft.common.item.SeedBagItem;
 import com.agricraft.agricraft.common.item.TrowelItem;
 import com.agricraft.agricraft.common.registry.AgriBlockEntities;
 import com.agricraft.agricraft.common.registry.AgriBlocks;
 import com.agricraft.agricraft.common.registry.AgriItems;
 import com.agricraft.agricraft.common.registry.AgriMenuTypes;
+import com.agricraft.agricraft.common.registry.AgriParticles;
+import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -35,6 +51,7 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
+import java.util.List;
 import java.util.Map;
 
 @EventBusSubscriber(modid = AgriApi.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -63,6 +80,42 @@ public class AgriCraftClient {
 			}
 		});
 		ItemBlockRenderTypes.setRenderLayer(AgriBlocks.SEED_ANALYZER.get(), RenderType.cutout());
+		for (Block block : List.of(AgriBlocks.IRRIGATION_TANK.get(), AgriBlocks.IRRIGATION_CHANNEL.get(), AgriBlocks.IRRIGATION_CHANNEL_HOLLOW.get(),
+				AgriBlocks.SPRINKLER.get(), AgriBlocks.GRATE.get())) {
+			ItemBlockRenderTypes.setRenderLayer(block, RenderType.cutout());
+		}
+		SprinklerBlockEntity.particleSetting = () -> Minecraft.getInstance().options.particles().get().getId();
+	}
+
+	@SubscribeEvent
+	public static void wrapMaterialModels(ModelEvent.ModifyBakingResult event) {
+		MaterialBakedModel.clearCaches();
+		Map<ModelResourceLocation, net.minecraft.client.resources.model.BakedModel> models = event.getModels();
+		for (Block block : List.of(AgriBlocks.IRRIGATION_TANK.get(), AgriBlocks.IRRIGATION_CHANNEL.get(), AgriBlocks.IRRIGATION_CHANNEL_HOLLOW.get(),
+				AgriBlocks.SPRINKLER.get(), AgriBlocks.GRATE.get())) {
+			for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+				models.computeIfPresent(BlockModelShaper.stateToModelLocation(state), (location, model) -> new MaterialBakedModel(model));
+			}
+		}
+		for (Item item : List.of(AgriItems.IRRIGATION_TANK.get(), AgriItems.IRRIGATION_CHANNEL.get(), AgriItems.IRRIGATION_CHANNEL_HOLLOW.get(), AgriItems.GRATE.get())) {
+			models.computeIfPresent(ModelResourceLocation.inventory(BuiltInRegistries.ITEM.getKey(item)), (location, model) -> new MaterialBakedModel(model));
+		}
+	}
+
+	@SubscribeEvent
+	public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+		// vines on grates (tint index 1) take the colour of the foliage around them
+		event.register((state, level, pos, tintIndex) -> {
+			if (tintIndex != 1) {
+				return -1;
+			}
+			return level != null && pos != null ? BiomeColors.getAverageFoliageColor(level, pos) : FoliageColor.getDefaultColor();
+		}, AgriBlocks.GRATE.get());
+	}
+
+	@SubscribeEvent
+	public static void registerParticles(RegisterParticleProvidersEvent event) {
+		event.registerSpecial(AgriParticles.SPRINKLER.get(), new SprinklerParticle.Provider());
 	}
 
 	@SubscribeEvent
@@ -92,12 +145,16 @@ public class AgriCraftClient {
 		event.register(ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("agricraft", "block/wooden_cross_crop_sticks")));
 		event.register(ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("agricraft", "block/iron_cross_crop_sticks")));
 		event.register(ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("agricraft", "block/obsidian_cross_crop_sticks")));
+		event.register(IrrigationChannelRenderer.HAND_WHEEL);
 	}
 
 	@SubscribeEvent
 	public static void registerBer(EntityRenderersEvent.RegisterRenderers event) {
 		event.registerBlockEntityRenderer(AgriBlockEntities.CROP.get(), CropBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(AgriBlockEntities.SEED_ANALYZER.get(), SeedAnalyzerEntityRenderer::new);
+		event.registerBlockEntityRenderer(AgriBlockEntities.IRRIGATION_TANK.get(), IrrigationTankRenderer::new);
+		event.registerBlockEntityRenderer(AgriBlockEntities.IRRIGATION_CHANNEL.get(), IrrigationChannelRenderer::new);
+		event.registerBlockEntityRenderer(AgriBlockEntities.SPRINKLER.get(), SprinklerRenderer::new);
 	}
 
 	@SubscribeEvent

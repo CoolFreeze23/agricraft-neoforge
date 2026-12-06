@@ -6,6 +6,10 @@ import com.agricraft.agricraft.api.codecs.AgriSoil;
 import com.agricraft.agricraft.api.crop.AgriCrop;
 import com.agricraft.agricraft.api.requirement.AgriGrowthResponse;
 import com.agricraft.agricraft.common.block.CropBlock;
+import com.agricraft.agricraft.common.block.IrrigationChannelBlock;
+import com.agricraft.agricraft.common.block.SprinklerBlock;
+import com.agricraft.agricraft.common.irrigation.IrrigationChannelBlockEntity;
+import com.agricraft.agricraft.common.irrigation.SprinklerBlockEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -27,6 +31,37 @@ public class AgriCraftJadePlugin implements IWailaPlugin {
 	public void registerClient(IWailaClientRegistration registration) {
 		registration.registerBlockComponent(CropBlockComponentProvider.INSTANCE, CropBlock.class);
 		registration.registerBlockComponent(SoilComponentProvider.INSTANCE, Block.class);
+		registration.registerBlockComponent(IrrigationComponentProvider.INSTANCE, IrrigationChannelBlock.class);
+		registration.registerBlockComponent(IrrigationComponentProvider.INSTANCE, SprinklerBlock.class);
+	}
+
+	/** The water in a channel and its valve, and whether a sprinkler runs. Tanks show their water through Jade's own fluid display. */
+	public static class IrrigationComponentProvider implements IBlockComponentProvider {
+
+		public static final IrrigationComponentProvider INSTANCE = new IrrigationComponentProvider();
+
+		private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(AgriApi.MOD_ID, "irrigation");
+
+		private IrrigationComponentProvider() {
+		}
+
+		@Override
+		public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+			if (accessor.getBlockEntity() instanceof IrrigationChannelBlockEntity channel) {
+				tooltip.add(Component.translatable("agricraft.tooltip.water", channel.getContent(), channel.getCapacity()));
+				if (channel.hasValve()) {
+					tooltip.add(Component.translatable(channel.isOpen() ? "agricraft.tooltip.valve.open" : "agricraft.tooltip.valve.closed"));
+				}
+			} else if (accessor.getBlockEntity() instanceof SprinklerBlockEntity sprinkler) {
+				tooltip.add(Component.translatable(sprinkler.isActive() ? "agricraft.tooltip.sprinkler.active" : "agricraft.tooltip.sprinkler.idle"));
+			}
+		}
+
+		@Override
+		public ResourceLocation getUid() {
+			return ID;
+		}
+
 	}
 
 	public static class CropBlockComponentProvider implements IBlockComponentProvider {

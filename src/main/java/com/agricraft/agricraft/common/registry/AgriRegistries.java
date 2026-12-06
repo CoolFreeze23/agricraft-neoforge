@@ -12,7 +12,9 @@ import com.agricraft.agricraft.api.requirement.AgriGrowthCondition;
 import com.agricraft.agricraft.api.stat.AgriStat;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -34,6 +36,8 @@ public interface AgriRegistries {
 	DeferredRegister<CreativeModeTab> CREATIVE_MODE_TAB = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, AgriApi.MOD_ID);
 	DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, AgriApi.MOD_ID);
 	DeferredRegister<MapCodec<? extends IGlobalLootModifier>> GLOBAL_LOOT_MODIFIERS = DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, AgriApi.MOD_ID);
+	DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, AgriApi.MOD_ID);
+	DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(Registries.PARTICLE_TYPE, AgriApi.MOD_ID);
 
 	DeferredRegister<AgriStat> STATS = DeferredRegister.create(AgriStat.REGISTRY_KEY, AgriApi.MOD_ID);
 	DeferredRegister<AgriGene<?>> GENES = DeferredRegister.create(AgriGene.REGISTRY_KEY, AgriApi.MOD_ID);
@@ -61,6 +65,8 @@ public interface AgriRegistries {
 		AgriTabs.register();
 		AgriRecipeSerializers.register();
 		AgriGlobalLootModifiers.register();
+		AgriSounds.register();
+		AgriParticles.register();
 		ModStats.register();
 		ModGenes.register();
 		ModGrowthConditions.register();
@@ -75,6 +81,8 @@ public interface AgriRegistries {
 		CREATIVE_MODE_TAB.register(bus);
 		RECIPE_SERIALIZERS.register(bus);
 		GLOBAL_LOOT_MODIFIERS.register(bus);
+		SOUND_EVENTS.register(bus);
+		PARTICLE_TYPES.register(bus);
 		STATS.register(bus);
 		GENES.register(bus);
 		GROWTH_CONDITIONS.register(bus);
