@@ -35,6 +35,10 @@ Branch `neoforge-1.21.1` starts from the upstream `1.21` branch with the "Create
 - The seed analyzer records the right species in the journal when the inserted seed was the last one in the stack.
   Before, it recorded `agricraft:unknown`.
 
+## Recipe viewers
+
+- EMI tells seeds apart by species. Before, looking up any seed in EMI listed the recipes of every plant (575 of them).
+
 ## Building
 
 Generated data (`src/generated/resources`) is not committed. Run datagen first, then build, as two Gradle calls:
@@ -67,3 +71,16 @@ Run them after `runData`:
 
 They and their test platform (`data/agricraft/structure/gametest_platform.nbt`) are left out of the release jar.
 The platform's floor is at relative y=1, so test crops stand at y=2.
+
+## Client check
+
+`tools/smoke.sh [script]` starts a dev client in a hidden window. It needs the generated data from `runData`. The client:
+
+- builds a flat creative world
+- checks that every item, block state, plant growth stage, seed and weed has a model and a name
+- plays a script (`tools/smoke/basic.txt`) that plants a test field and opens the seed analyzer, the journal, and the
+  JEI recipe screens, taking screenshots along the way
+
+Results go to `run-smoke/smoke-out` (`report.txt` and screenshots). `GRADLE_ARGS=-PnoEmi` runs it without EMI, so JEI's
+own screens open. `tools/smoke/emi.txt` checks how EMI lists the seeds. Like the GameTests, the client is left out of
+the release jar.

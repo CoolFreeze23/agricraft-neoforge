@@ -1,0 +1,4 @@
+# EMI: does its index keep one stack per seed species, and does a seed's recipe lookup find that plant's recipes?
+wait 200
+emi agricraft:redstodendron
+emi minecraft:wheat

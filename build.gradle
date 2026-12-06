@@ -81,6 +81,14 @@ runs {
 	gameTestServer {
 		systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
 	}
+	// dev-only client that drives itself in a hidden window: tools/smoke.sh
+	smokeClient {
+		runType 'client'
+		workingDirectory project.file('run-smoke')
+		arguments.addAll('--username', 'Dev', '--width', '1280', '--height', '720', '--fml.mixin.config', 'agricraft.smoke.mixins.json')
+		systemProperty 'agricraft.smoke', 'true'
+		jvmArguments.addAll('-Xmx4G')
+	}
 
 	data {
 		arguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(),
@@ -108,7 +116,9 @@ dependencies {
 	localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 
 	compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
-	localRuntime "dev.emi:emi-neoforge:${emi_version}"
+	if (!project.hasProperty('noEmi')) {  // -PnoEmi: a dev run with JEI's own screens
+		localRuntime "dev.emi:emi-neoforge:${emi_version}"
+	}
 
 	compileOnly "curse.maven:jade-324717:5427895"  // Jade-1.21-neoforge-15.0.4-api
 	localRuntime "curse.maven:jade-324717:5427817"  // Jade-1.21-neoforge-15.0.4
@@ -170,8 +180,10 @@ idea {
 	}
 }
 
-// the dev GameTests and their structure stay out of the release jar
+// the dev GameTests, their structure and the smoke client stay out of the release jar
 tasks.named('jar') {
 	exclude 'com/agricraft/agricraft/gametest/**'
 	exclude 'data/agricraft/structure/gametest_platform.nbt'
+	exclude 'com/agricraft/agricraft/smoke/**'
+	exclude 'agricraft.smoke.mixins.json'
 }
