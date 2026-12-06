@@ -1,5 +1,6 @@
 package com.agricraft.agricraft.common.item;
 
+import net.minecraft.resources.ResourceLocation;
 import com.agricraft.agricraft.api.AgriApi;
 import com.agricraft.agricraft.api.LangUtils;
 import com.agricraft.agricraft.api.crop.AgriCrop;
@@ -85,6 +86,10 @@ public class AgriSeedItem extends BlockItem {
 	public InteractionResult place(BlockPlaceContext context) {
 		// read the genome before placing: placing uses up the seed, and an emptied stack has no components
 		AgriGenome genome = context.getItemInHand().get(AgriDataComponents.GENOME);
+		if (genome == null || !isKnownPlant(context.getLevel(), genome)) {
+			// no plant to put down (an unknown seed, or its datapack isn't loaded)
+			return InteractionResult.FAIL;
+		}
 		InteractionResult result = super.place(context);
 		Level level = context.getLevel();
 		if (result.consumesAction()) {
@@ -138,10 +143,18 @@ public class AgriSeedItem extends BlockItem {
 		AgriGenome genome = seed.get(AgriDataComponents.GENOME);
 		if (genome != null) {
 			crop.plantGenome(genome, player);
-			if (player != null && !player.isCreative()) {
+			if (crop.hasPlant() && player != null && !player.isCreative()) {
 				seed.shrink(1);
 			}
 		}
+	}
+
+	/**
+	 * @return true if the genome's species is a plant loaded in this level
+	 */
+	public static boolean isKnownPlant(Level level, AgriGenome genome) {
+		ResourceLocation id = ResourceLocation.tryParse(genome.species().trait());
+		return id != null && AgriApi.get().getPlantRegistry(level.registryAccess()).map(reg -> reg.containsKey(id)).orElse(false);
 	}
 
 	@Override

@@ -71,7 +71,7 @@ public class VanillaSeedConversion {
 			} else {
 				Optional<AgriGenome> genome = AgriApi.get().getGenomeAdapter(heldItem).flatMap(adapter -> adapter.valueOf(heldItem));
 				if (AgriCraftConfig.PLANT_OFF_CROP_STICKS.get()) {
-					if (player.level().getBlockState(cropPos).isAir() && genome.isPresent()) {
+					if (player.level().getBlockState(cropPos).isAir() && genome.isPresent() && AgriSeedItem.isKnownPlant(player.level(), genome.get())) {
 						player.level().setBlock(cropPos, AgriBlocks.CROP.get().defaultBlockState().setValue(CropBlock.CROP_STATE, CropState.PLANT), 3);
 						plantSeedOnCrop(player, hand, AgriApi.get().getCrop(player.level(), cropPos).get(), AgriSeedItem.toStack(genome.get()));
 						return true;
@@ -88,8 +88,8 @@ public class VanillaSeedConversion {
 	private static void plantSeedOnCrop(Player player, InteractionHand hand, AgriCrop crop, ItemStack seed) {
 		AgriGenome genome = seed.get(AgriDataComponents.GENOME);
 		if (genome != null) {
-			crop.plantGenome(genome);
-			if (player != null && !player.isCreative()) {
+			crop.plantGenome(genome, player);
+			if (crop.hasPlant() && player != null && !player.isCreative()) {
 				player.getItemInHand(hand).shrink(1);
 			}
 		}

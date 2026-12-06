@@ -268,9 +268,7 @@ public class CropBlock extends Block implements EntityBlock, BonemealableBlock, 
 			}
 		} else if (crop.hasPlant() && crop.canBeHarvested()) {
 			// harvest
-			crop.getHarvestProducts(itemStack -> spawnItem(level, pos, itemStack));
-			crop.setGrowthStage(crop.getPlant().getGrowthStageAfterHarvest());
-			crop.getPlant().onHarvest(crop, player);
+			crop.harvest(itemStack -> spawnItem(level, pos, itemStack), player);
 			return InteractionResult.SUCCESS;
 		}
 		return InteractionResult.FAIL;
@@ -340,7 +338,11 @@ public class CropBlock extends Block implements EntityBlock, BonemealableBlock, 
 		Optional<AgriGenome> genome = AgriApi.get().getGenomeAdapter(heldItem).flatMap(adapter -> adapter.valueOf(heldItem));
 		if (genome.isPresent()) {
 			if (!crop.isCrossCropSticks() && !crop.hasPlant()) {
-				crop.plantGenome(genome.get());
+				crop.plantGenome(genome.get(), player);
+				if (!crop.hasPlant()) {
+					// the seed's plant isn't loaded (its datapack is missing)
+					return ItemInteractionResult.FAIL;
+				}
 				if (!player.isCreative()) {
 					player.getItemInHand(hand).shrink(1);
 				}

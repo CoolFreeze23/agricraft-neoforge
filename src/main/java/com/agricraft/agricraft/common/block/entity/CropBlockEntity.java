@@ -118,13 +118,17 @@ public class CropBlockEntity extends BlockEntity implements AgriCrop, Magnifying
 			if (this.getBlockState().getValue(CropBlock.CROP_STATE) == CropState.PLANT_STICKS) {
 				this.level.setBlockAndUpdate(this.getBlockPos(), this.getBlockState().setValue(CropBlock.CROP_STATE, CropState.SINGLE_STICKS));
 			} else {
-				if (this.getBlockState().getValue(BlockStateProperties.WATERLOGGED)) {
+				if (this.getBlockState().getValue(CropBlock.LAVALOGGED)) {
+					level.setBlockAndUpdate(this.getBlockPos(), Fluids.LAVA.defaultFluidState().createLegacyBlock());
+				} else if (this.getBlockState().getValue(BlockStateProperties.WATERLOGGED)) {
 					level.setBlockAndUpdate(this.getBlockPos(), Fluids.WATER.defaultFluidState().createLegacyBlock());
 				} else {
 					level.setBlockAndUpdate(this.getBlockPos(), Blocks.AIR.defaultBlockState());
 				}
 			}
-			this.getPlant().onRemoved(this);
+			if (this.plant != null) {
+				this.plant.value().onRemoved(this);
+			}
 			this.plant = null;
 			this.growthStage = null;
 			this.genome = null;
@@ -143,22 +147,25 @@ public class CropBlockEntity extends BlockEntity implements AgriCrop, Magnifying
 		if (genome == null) {
 			return;
 		}
-		this.genome = genome;
-		AgriApi.get().getPlantRegistry(this.level.registryAccess())
-				.flatMap(reg -> reg.getHolder(ResourceLocation.parse(genome.species().trait())))
-				.ifPresent(holder -> this.plant = holder);
-		if (this.plant != null) {
-			this.growthStage = this.plant.value().getInitialGrowthStage();
+		Optional<Holder.Reference<AgriPlant>> holder = AgriApi.get().getPlantRegistry(this.level.registryAccess())
+				.flatMap(reg -> reg.getHolder(ResourceLocation.parse(genome.species().trait())));
+		if (holder.isEmpty()) {
+			// unknown species (its datapack isn't loaded): leave the crop as it is
+			return;
 		}
+		this.genome = genome;
+		this.plant = holder.get();
+		this.growthStage = this.plant.value().getInitialGrowthStage();
 		level.setBlockAndUpdate(this.getBlockPos(), this.hasCropSticks() ?
 				this.getBlockState().setValue(CropBlock.CROP_STATE, CropState.PLANT_STICKS).setValue(CropBlock.LIGHT, this.plant.value().getBrightness(this))
 				: this.getBlockState().setValue(CropBlock.LIGHT, this.plant.value().getBrightness(this)));
-		this.plant.value().onPlanted(this, null);
+		this.plant.value().onPlanted(this, entity);
 	}
 
 	@Override
 	public boolean hasPlant() {
-		return this.getBlockState().getValue(CropBlock.CROP_STATE).hasPlant() && this.genome != null;
+		// the plant can be missing when its datapack (or the mod that adds it) was removed: treat the crop as empty
+		return this.getBlockState().getValue(CropBlock.CROP_STATE).hasPlant() && this.genome != null && this.plant != null;
 	}
 
 	@Override
