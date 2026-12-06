@@ -1,5 +1,6 @@
 package com.agricraft.agricraft.compat.emi;
 
+import com.agricraft.agricraft.compat.BlockBelowRequirement;
 import com.agricraft.agricraft.api.AgriApi;
 import com.agricraft.agricraft.api.AgriClientApi;
 import com.agricraft.agricraft.api.LangUtils;
@@ -35,6 +36,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,6 +68,8 @@ public class CropRequirementRecipe implements EmiRecipe {
 	private AgriGrowthStage currentStage;
 	private List<Block> soils;
 	private int soil;
+	private List<BlockState> blocksBelow;
+	private int blockBelow;
 
 	public CropRequirementRecipe(ResourceLocation id, AgriPlant plant) {
 		this.id = id;
@@ -197,17 +201,28 @@ public class CropRequirementRecipe implements EmiRecipe {
 				if (this.soil >= this.soils.size()) {
 					this.soil = 0;
 				}
+				this.blockBelow++;
+				if (this.blockBelow >= this.blocksBelow.size()) {
+					this.blockBelow = 0;
+				}
 				lastTime = l;
 			}
 			PoseStack stack = guiGraphics.pose();
 			stack.pushPose();
 			Lighting.setupForFlatItems();
-			stack.translate(56, 53, 0);
+			stack.translate(56, 60, 0);
 			stack.translate(-4, 12, 0);
 			stack.scale(16, -16, 1);
 			stack.mulPose(Axis.XP.rotationDegrees(45));
 			stack.mulPose(Axis.YP.rotationDegrees(45));
 			MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
+			// render the block the plant needs under its soil
+			if (!blocksBelow.isEmpty() && blockBelow < blocksBelow.size()) {
+				stack.pushPose();
+				Minecraft.getInstance().getBlockRenderer().renderSingleBlock(blocksBelow.get(blockBelow), stack, bufferSource, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+				stack.popPose();
+			}
+			stack.translate(0, 1, 0);
 			// render soil
 			if (!soils.isEmpty() && soil < soils.size()) {
 				stack.pushPose();
@@ -220,7 +235,6 @@ public class CropRequirementRecipe implements EmiRecipe {
 			stack.translate(0, 1, 0);
 			Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(stack.last(), guiGraphics.bufferSource().getBuffer(RenderType.cutoutMipped()), null, model, 1, 1, 1, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
 			stack.popPose();
-			// TODO: @ketheroth display block below requirement
 			bufferSource.endBatch();
 			stack.popPose();
 		});
@@ -263,9 +277,12 @@ public class CropRequirementRecipe implements EmiRecipe {
 			return List.of();
 		}, 37, 109, 6 + 8 + 9 + 9 + 11 + 10, 12);
 		Component desc = LangUtils.plantDescription(plantId);
-		widgets.addTooltipText(desc == null ? List.of(LangUtils.plantName(plantId)) : List.of(LangUtils.plantName(plantId), desc), 50, 30, 26, 24);
+		widgets.addTooltipText(desc == null ? List.of(LangUtils.plantName(plantId)) : List.of(LangUtils.plantName(plantId), desc), 50, 20, 26, 24);
 		if (!soils.isEmpty() && soil < soils.size()) {
-			widgets.addTooltip((mouseX, mouseY) -> Screen.getTooltipFromItem(Minecraft.getInstance(), new ItemStack(soils.get(soil))).stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).toList(), 50, 58, 26, 16);
+			widgets.addTooltip((mouseX, mouseY) -> Screen.getTooltipFromItem(Minecraft.getInstance(), new ItemStack(soils.get(soil))).stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).toList(), 50, 44, 26, 16);
+		}
+		if (!blocksBelow.isEmpty()) {
+			widgets.addTooltip((mouseX, mouseY) -> Screen.getTooltipFromItem(Minecraft.getInstance(), new ItemStack(blocksBelow.get(blockBelow).getBlock())).stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).toList(), 50, 60, 26, 16);
 		}
 		if (AgriApi.get().getSeasonLogic().isActive()) {
 			widgets.addTooltipText(List.of(LangUtils.seasonName(AgriSeason.SPRING)), 17, 24, 12, 12);
@@ -310,6 +327,8 @@ public class CropRequirementRecipe implements EmiRecipe {
 						.toList())
 				.orElse(List.of());
 		this.soil = 0;
+		this.blocksBelow = BlockBelowRequirement.blocksBelow(this.plant, this.currentStrength);
+		this.blockBelow = 0;
 	}
 
 	public static class Btn extends ButtonWidget {

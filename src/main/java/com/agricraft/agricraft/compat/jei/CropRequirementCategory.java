@@ -1,5 +1,6 @@
 package com.agricraft.agricraft.compat.jei;
 
+import com.agricraft.agricraft.compat.BlockBelowRequirement;
 import com.agricraft.agricraft.api.AgriApi;
 import com.agricraft.agricraft.api.AgriClientApi;
 import com.agricraft.agricraft.api.LangUtils;
@@ -38,6 +39,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
@@ -176,12 +178,19 @@ public class CropRequirementCategory implements IRecipeCategory<CropRequirementC
 		PoseStack stack = guiGraphics.pose();
 		stack.pushPose();
 		Lighting.setupForFlatItems();
-		stack.translate(56, 53, 0);
+		stack.translate(56, 60, 0);
 		stack.translate(-4, 12, 0);
 		stack.scale(16, -16, 1);
 		stack.mulPose(Axis.XP.rotationDegrees(45));
 		stack.mulPose(Axis.YP.rotationDegrees(45));
 		MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
+		// render the block the plant needs under its soil
+		if (!recipe.blocksBelow.isEmpty() && recipe.blockBelow < recipe.blocksBelow.size()) {
+			stack.pushPose();
+			Minecraft.getInstance().getBlockRenderer().renderSingleBlock(recipe.blocksBelow.get(recipe.blockBelow), stack, bufferSource, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+			stack.popPose();
+		}
+		stack.translate(0, 1, 0);
 		// render soil
 		if (!recipe.soils.isEmpty() && recipe.soil < recipe.soils.size()) {
 			stack.pushPose();
@@ -194,7 +203,6 @@ public class CropRequirementCategory implements IRecipeCategory<CropRequirementC
 		stack.translate(0, 1, 0);
 		Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(stack.last(), guiGraphics.bufferSource().getBuffer(RenderType.cutoutMipped()), null, model, 1, 1, 1, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
 		stack.popPose();
-		// TODO: @ketheroth display block below requirement
 		bufferSource.endBatch();
 		stack.popPose();
 	}
@@ -267,12 +275,15 @@ public class CropRequirementCategory implements IRecipeCategory<CropRequirementC
 				offset += NUTRIENTS_OFFSETS[i];
 			}
 		}
-		if (50 <= mouseX && mouseX <= 76 && 34 <= mouseY && mouseY <= 58) {
+		if (50 <= mouseX && mouseX <= 76 && 20 <= mouseY && mouseY <= 44) {
 			Component desc = LangUtils.plantDescription(recipe.plantId);
 			return desc == null ? List.of(LangUtils.plantName(recipe.plantId)) : List.of(LangUtils.plantName(recipe.plantId), desc);
 		}
-		if (50 <= mouseX && mouseX <= 76 && 58 <= mouseY && mouseY <= 74 && !recipe.soils.isEmpty()) {
+		if (50 <= mouseX && mouseX <= 76 && 44 <= mouseY && mouseY <= 60 && !recipe.soils.isEmpty()) {
 			return Screen.getTooltipFromItem(Minecraft.getInstance(), new ItemStack(recipe.soils.get(recipe.soil)));
+		}
+		if (50 <= mouseX && mouseX <= 76 && 60 <= mouseY && mouseY <= 76 && !recipe.blocksBelow.isEmpty()) {
+			return Screen.getTooltipFromItem(Minecraft.getInstance(), new ItemStack(recipe.blocksBelow.get(recipe.blockBelow).getBlock()));
 		}
 		if (AgriApi.get().getSeasonLogic().isActive()) {
 			if (17 <= mouseX && mouseX <= 29 && 24 <= mouseY && mouseY <= 36) {
@@ -303,6 +314,8 @@ public class CropRequirementCategory implements IRecipeCategory<CropRequirementC
 		private AgriGrowthStage currentStage;
 		private List<Block> soils;
 		private int soil;
+		private List<BlockState> blocksBelow;
+		private int blockBelow;
 
 		public Recipe(AgriPlant plant) {
 			this.plant = plant;
@@ -350,12 +363,18 @@ public class CropRequirementCategory implements IRecipeCategory<CropRequirementC
 							.toList())
 					.orElse(List.of());
 			this.soil = 0;
+			this.blocksBelow = BlockBelowRequirement.blocksBelow(this.plant, this.currentStrength);
+			this.blockBelow = 0;
 		}
 
 		public void tick() {
 			this.soil++;
 			if (this.soil >= this.soils.size()) {
 				this.soil = 0;
+			}
+			this.blockBelow++;
+			if (this.blockBelow >= this.blocksBelow.size()) {
+				this.blockBelow = 0;
 			}
 		}
 
