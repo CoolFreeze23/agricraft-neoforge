@@ -137,7 +137,7 @@ public class PlantsDatagen {
 				.forEach(name -> croptopia(context, name, croptopiaCrop(name, WINTER)));
 		croptopia(context, "coffee", new AgriPlant.Builder().seeds(AgriSeed.builder().item("croptopia:coffee_seed").build()).stages16().chances(0.75, 0.025, 0.1).products(AgriProduct.builder().item("croptopia:coffee_beans").count(1, 3, 0.95).build()).requirement(AgriRequirement.builder().humidity(WET, EQUAL, 0.15).acidity(SLIGHTLY_ACIDIC, EQUAL, 0.2).nutrients(HIGH, EQUAL_OR_HIGHER, 0.1).light(10, 16, 0.5).seasons(SUMMER).build()).build());
 		croptopia(context, "chile_pepper", croptopiaCrop("chile_pepper", SPRING, AUTUMN));
-		croptopia(context, "turnip", croptopiaCrop("chile_pepper", SPRING, WINTER));
+		croptopia(context, "turnip", croptopiaCrop("turnip", SPRING, WINTER));
 	}
 
 	public static void registerFarmersDelight(BootstrapContext<AgriPlant> context) {
@@ -314,7 +314,8 @@ public class PlantsDatagen {
 	}
 
 	public static AgriPlant croptopiaCrop(String product, AgriSeason... seasons) {
-		return croptopiaCrop(product + "_seed", product, seasons);
+		// vanilla is the only croptopia seed with an 's'
+		return croptopiaCrop(product.equals("vanilla") ? "vanilla_seeds" : product + "_seed", product, seasons);
 	}
 
 	public static void hcVegetable(BootstrapContext<AgriPlant> context, String name, AgriSeason... seasons) {

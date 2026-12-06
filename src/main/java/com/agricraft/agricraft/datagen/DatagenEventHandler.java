@@ -1,5 +1,6 @@
 package com.agricraft.agricraft.datagen;
 
+import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import com.agricraft.agricraft.api.AgriApi;
 import com.agricraft.agricraft.api.codecs.AgriMutation;
 import com.agricraft.agricraft.api.codecs.AgriSoil;
@@ -177,7 +178,9 @@ public class DatagenEventHandler {
 				@Override
 				protected void buildRecipes(RecipeOutput recipeOutput, HolderLookup.Provider holderLookup) {
 					super.buildRecipes(recipeOutput, holderLookup);
-					if (PlantsDatagen.GENERATED_PLANTS.containsKey(modid)) {
+					if (DatagenEventHandler.farmingforblockheads && PlantsDatagen.GENERATED_PLANTS.containsKey(modid)) {
+						// market entries need Farming for Blockheads' recipe serializer, so they only load alongside it
+						recipeOutput = recipeOutput.withConditions(new ModLoadedCondition("farmingforblockheads"));
 						ResourceLocation category = ResourceLocation.fromNamespaceAndPath("agricraft", "seeds");
 						ResourceLocation preset = ResourceLocation.fromNamespaceAndPath("agricraft", "any");
 						for (String id : PlantsDatagen.GENERATED_PLANTS.get(modid)) {
