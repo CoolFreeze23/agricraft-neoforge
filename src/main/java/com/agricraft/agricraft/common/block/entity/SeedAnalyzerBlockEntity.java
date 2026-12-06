@@ -85,7 +85,8 @@ public class SeedAnalyzerBlockEntity extends BlockEntity implements MenuProvider
 			ItemStack stack = seed.consumeAndReturn(1, entity);
 			this.inventory.setItem(SEED_SLOT, stack);
 			if (hasJournal()) {
-				JournalItem.researchPlant(this.getJournal(), ResourceLocation.parse(AgriSeedItem.getSpecies(seed)));
+				// read the species from the taken seed: the held stack is empty now if it was the last one
+				JournalItem.researchPlant(this.getJournal(), ResourceLocation.parse(AgriSeedItem.getSpecies(stack)));
 			}
 			this.setChanged();
 			this.getLevel().sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_ALL);

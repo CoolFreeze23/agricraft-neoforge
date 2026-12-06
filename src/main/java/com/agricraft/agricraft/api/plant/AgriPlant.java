@@ -1,5 +1,7 @@
 package com.agricraft.agricraft.api.plant;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.datafixers.util.Pair;
 import com.agricraft.agricraft.api.AgriApi;
 import com.agricraft.agricraft.api.TagUtils;
 import com.agricraft.agricraft.api.codecs.AgriParticleEffect;
@@ -41,6 +43,15 @@ public class AgriPlant {
 
 	public static final ResourceKey<Registry<AgriPlant>> REGISTRY_KEY = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(AgriApi.MOD_ID, "plant"));
 
+	/**
+	 * Clip products are written as "clip_products" (the name AgriCraft 4.0.3+ uses on 1.20.1); the older
+	 * "clipProducts" is still read so existing datapacks keep working.
+	 */
+	private static final MapCodec<List<AgriProduct>> CLIP_PRODUCTS_CODEC = RecordCodecBuilder.<Pair<List<AgriProduct>, List<AgriProduct>>>mapCodec(instance -> instance.group(
+			AgriProduct.CODEC.listOf().optionalFieldOf("clip_products", List.of()).forGetter(Pair::getFirst),
+			AgriProduct.CODEC.listOf().optionalFieldOf("clipProducts", List.of()).forGetter(Pair::getSecond)
+	).apply(instance, Pair::of)).xmap(pair -> pair.getFirst().isEmpty() ? pair.getSecond() : pair.getFirst(), list -> Pair.of(list, List.of()));
+
 	public static final Codec<AgriPlant> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.STRING.listOf().fieldOf("mods").forGetter(plant -> plant.mods),
 			AgriSeed.CODEC.listOf().fieldOf("seeds").forGetter(plant -> plant.seeds),
@@ -54,7 +65,7 @@ public class AgriPlant {
 			Codec.DOUBLE.optionalFieldOf("seed_drop_chance", 1.0).forGetter(plant -> plant.seedDropChance),
 			Codec.DOUBLE.optionalFieldOf("seed_drop_bonus", 0.0).forGetter(plant -> plant.seedDropBonus),
 			AgriProduct.CODEC.listOf().optionalFieldOf("products", List.of()).forGetter(plant -> plant.products),
-			AgriProduct.CODEC.listOf().optionalFieldOf("clipProducts", List.of()).forGetter(plant -> plant.clipProducts),
+			CLIP_PRODUCTS_CODEC.forGetter(plant -> plant.clipProducts),
 			AgriRequirement.CODEC.fieldOf("requirement").forGetter(plant -> plant.requirement),
 			AgriPlantModifierInfo.CODEC.listOf().optionalFieldOf("modifiers", List.of()).forGetter(plant -> plant.modifierInfos),
 			AgriParticleEffect.CODEC.listOf().optionalFieldOf("particle_effects", List.of()).forGetter(plant -> plant.particleEffects)

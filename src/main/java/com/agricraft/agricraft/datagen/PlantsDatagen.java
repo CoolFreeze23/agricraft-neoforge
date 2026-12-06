@@ -151,8 +151,8 @@ public class PlantsDatagen {
 		r(context, "immersiveengineering", "hemp", new AgriPlant.Builder().seeds(AgriSeed.builder().item("immersiveengineering:seed").build()).stages(6, 10, 10, 12, 12, 16, 16, 32).chances(0.75, 0.025, 0.1).products(AgriProduct.builder().item("immersiveengineering:hemp_fiber").count(1, 2, 0.85).build()).requirement(AgriRequirement.builder().humidity(WET, EQUAL, 0.15).acidity(SLIGHTLY_ACIDIC, EQUAL, 0.2).nutrients(HIGH, EQUAL_OR_HIGHER, 0.1).light(10, 16, 0.5).build()).build());
 	}
 
-	public static void registerMysticalAgriculture(BootstrapContext<AgriPlant> context) {
-		Stream.of("air", "earth", "water", "fire", "inferium", "stone", "dirt", "wood", "ice", "deepslate",
+	/** Mystical Agriculture crops that AgriCraft can grow (bone meal has no effect on them, as in Mystical Agriculture). */
+	public static final List<String> MYSTICAL_AGRICULTURE_CROPS = List.of("air", "earth", "water", "fire", "inferium", "stone", "dirt", "wood", "ice", "deepslate",
 						"nature", "dye", "nether", "coal", "coral", "honey", "amethyst", "pig", "chicken", "cow",
 						"sheep", "squid", "fish", "slime", "turtle", "armadillo", "iron", "copper", "nether_quartz",
 						"glowstone", "redstone", "obsidian", "prismarine", "zombie", "skeleton", "creeper", "spider",
@@ -178,8 +178,10 @@ public class PlantsDatagen {
 						"sky_stone", "certus_quartz", "fluix",  // applied energestic 2
 						"quartz_enriched_iron",  // refined storage
 						"energized_steel", "blazing_crystal", "niotic_crystal", "spirited_crystal", "uraninite"  // powah
-				)
-				.forEach(name -> mysticalagriculture(context, name));
+				);
+
+	public static void registerMysticalAgriculture(BootstrapContext<AgriPlant> context) {
+		MYSTICAL_AGRICULTURE_CROPS.forEach(name -> mysticalagriculture(context, name));
 	}
 
 	public static void registerPamsHarvestCraft2(BootstrapContext<AgriPlant> context) {

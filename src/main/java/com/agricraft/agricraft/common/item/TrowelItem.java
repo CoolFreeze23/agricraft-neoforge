@@ -91,9 +91,11 @@ public class TrowelItem extends Item {
 				AgriGenome genome = stack.get(AgriDataComponents.GENOME);
 				if (genome != null) {
 					this.getGrowthStage(stack).ifPresent(growth -> {
-						this.removePlant(stack);
 						crop.plantGenome(genome, player);
-						crop.setGrowthStage(growth);
+						if (crop.hasPlant()) {
+							this.removePlant(stack);
+							crop.setGrowthStage(growth);
+						}
 					});
 				}
 			}
@@ -125,6 +127,9 @@ public class TrowelItem extends Item {
 					if (genome != null) {
 						return this.getGrowthStage(stack).map(stage -> {
 							crop.plantGenome(genome, player);
+							if (!crop.hasPlant()) {
+								return false;
+							}
 							crop.setGrowthStage(stage);
 							this.removePlant(stack);
 							return true;

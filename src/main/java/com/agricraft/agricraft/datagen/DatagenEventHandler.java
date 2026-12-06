@@ -1,5 +1,10 @@
 package com.agricraft.agricraft.datagen;
 
+import java.util.List;
+import java.nio.file.Path;
+import net.minecraft.data.CachedOutput;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import com.agricraft.agricraft.api.AgriApi;
 import com.agricraft.agricraft.api.codecs.AgriMutation;
@@ -93,6 +98,9 @@ public class DatagenEventHandler {
 		}
 		if (mysticalagriculture) {
 			addExtraDataPackProvider("mysticalagriculture", new RegistrySetBuilder().add(AgriPlant.REGISTRY_KEY, PlantsDatagen::registerMysticalAgriculture).add(AgriSoil.REGISTRY_KEY, SoilsDatagen::registerMysticalAgriculture).add(AgriFertilizer.REGISTRY_KEY, FertilizersDatagen::registerMysticalAgriculture), ModelsDatagen::registerMysticalAgriculturePlant, ModelsDatagen::registerMysticalAgricultureSeed, LangDatagen::mysticalagriculture, event);
+			// bone meal has no effect on Mystical Agriculture crops, as in Mystical Agriculture itself
+			addPlantTag(event, "mysticalagriculture", FertilizersDatagen.BONE_MEAL_NEUTRAL,
+					PlantsDatagen.MYSTICAL_AGRICULTURE_CROPS.stream().map(name -> "mysticalagriculture:" + name).toList());
 		}
 		if (pamhc2crops) {
 			addExtraDataPackProvider("pamhc2crops", new RegistrySetBuilder().add(AgriPlant.REGISTRY_KEY, PlantsDatagen::registerPamsHarvestCraft2).add(AgriMutation.REGISTRY_KEY, MutationsDatagen::registerPamsHarvestCraft2), ModelsDatagen::registerPamsHarvestCraft2Plant, ModelsDatagen::registerPamsHarvestCraft2Seed, LangDatagen::pamhc2crops, event);
@@ -198,4 +206,27 @@ public class DatagenEventHandler {
 		}
 	}
 
+
+	/** Writes a plant tag into the compat datapack of the given mod. */
+	private static void addPlantTag(GatherDataEvent event, String modid, String tag, List<String> plants) {
+		PackOutput dataOutput = event.getGenerator().getPackOutput("datapacks/" + modid);
+		ResourceLocation tagId = ResourceLocation.parse(tag);
+		event.getGenerator().addProvider(event.includeServer(), new DataProvider() {
+			@Override
+			public CompletableFuture<?> run(CachedOutput output) {
+				JsonObject json = new JsonObject();
+				JsonArray values = new JsonArray();
+				plants.forEach(values::add);
+				json.add("values", values);
+				Path path = dataOutput.getOutputFolder(PackOutput.Target.DATA_PACK).resolve(tagId.getNamespace())
+						.resolve("tags/agricraft/plant").resolve(tagId.getPath() + ".json");
+				return DataProvider.saveStable(output, json, path);
+			}
+
+			@Override
+			public String getName() {
+				return "Plant tag " + tag + " for " + modid;
+			}
+		});
+	}
 }

@@ -185,12 +185,12 @@ public class CropBlockEntity extends BlockEntity implements AgriCrop, Magnifying
 
 	@Override
 	public ResourceLocation getPlantId() {
-		return this.plant.unwrapKey().orElseThrow().location();
+		return this.plant == null ? null : this.plant.unwrapKey().orElseThrow().location();
 	}
 
 	@Override
 	public AgriPlant getPlant() {
-		return this.plant.value();
+		return this.plant == null ? null : this.plant.value();
 	}
 
 	@Override
@@ -200,12 +200,12 @@ public class CropBlockEntity extends BlockEntity implements AgriCrop, Magnifying
 
 	@Override
 	public ResourceLocation getWeedId() {
-		return this.weed.unwrapKey().orElseThrow().location();
+		return this.weed == null ? null : this.weed.unwrapKey().orElseThrow().location();
 	}
 
 	@Override
 	public AgriWeed getWeed() {
-		return this.weed.value();
+		return this.weed == null ? null : this.weed.value();
 	}
 
 	@Override

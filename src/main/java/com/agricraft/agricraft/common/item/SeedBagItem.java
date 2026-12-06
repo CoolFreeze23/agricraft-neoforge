@@ -82,7 +82,7 @@ public class SeedBagItem extends Item {
 			return false;
 		}
 		crop.plantGenome(genome);
-		return true;
+		return crop.hasPlant();
 	}
 
 	public static int add(ItemStack seedBag, ItemStack insertedStack) {
@@ -210,7 +210,9 @@ public class SeedBagItem extends Item {
 			return InteractionResult.PASS;
 		} else if (AgriCraftConfig.PLANT_OFF_CROP_STICKS.get()) {
 			// if there is nothing above
-			if (AgriApi.get().getSoil(level, pos).isPresent() && level.getBlockState(pos.above()).isAir()) {
+			AgriGenome seedGenome = seed.get(AgriDataComponents.GENOME);
+			if (seedGenome != null && AgriSeedItem.isKnownPlant(level, seedGenome)
+					&& AgriApi.get().getSoil(level, pos).isPresent() && level.getBlockState(pos.above()).isAir()) {
 				level.setBlock(pos.above(), AgriBlocks.CROP.get().defaultBlockState().setValue(CropBlock.CROP_STATE, CropState.PLANT), Block.UPDATE_ALL_IMMEDIATE);
 				optional = AgriApi.get().getCrop(level, pos.above());
 				if (optional.isPresent()) {

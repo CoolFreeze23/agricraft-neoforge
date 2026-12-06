@@ -32,7 +32,7 @@ public class ClipperItem extends Item {
 		BlockPos pos = context.getClickedPos();
 		Player player = context.getPlayer();
 		return AgriApi.get().getCrop(level, pos).map(crop -> {
-			AgriPlant plant = crop.getPlant();
+			AgriPlant plant = crop.hasPlant() ? crop.getPlant() : null;
 			if (plant == null) { // can happen if clipper is being automated (eg: in create deployer against empty crop sticks)
 				return InteractionResult.FAIL;
 			}
