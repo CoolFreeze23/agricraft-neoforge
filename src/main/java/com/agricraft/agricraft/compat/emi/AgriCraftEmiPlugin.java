@@ -46,6 +46,8 @@ public class AgriCraftEmiPlugin implements EmiPlugin {
 	}
 	@Override
 	public void register(EmiRegistry registry) {
+		// seeds are one item told apart by their species: without this EMI treats every seed as the same stack
+		registry.setDefaultComparison(AgriItems.SEED.get(), COMPARE_SEEDS);
 		registry.addCategory(MUTATION_CATEGORY);
 		registry.addWorkstation(MUTATION_CATEGORY, WOODEN_CROP_STICK);
 		registry.addWorkstation(MUTATION_CATEGORY, EmiStack.of(AgriItems.IRON_CROP_STICKS.get()));
