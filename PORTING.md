@@ -1,0 +1,69 @@
+# AgriCraft for NeoForge 1.21.1: changes on this branch
+
+Branch `neoforge-1.21.1` starts from the upstream `1.21` branch with the "Create harvester" pull request
+(AgriCraft/AgriCraft#1710: NeoForge 21.1.255, NeoGradle 7.0.192, version 4.0.7-alpha) and adds the following.
+
+## Compatibility
+
+- **PneumaticCraft: Repressurized** drones harvest and replant AgriCraft crops (harvest handler `agricraft:crop`).
+- **Industrial Foregoing** Plant Gatherers harvest AgriCraft crops (plant recollectable `agricraft:crop`).
+- **Create** harvesters harvest through the same code path as a hand harvest, so plant callbacks and the
+  after-harvest growth stage apply.
+- Each integration can be turned off in the `compat` section of the common config
+  (`enable_pneumaticcraft`, `enable_industrial_foregoing`, `enable_create`).
+- **Botania** is not included. There is no Botania release for 1.21.1, and its development API has changed since the
+  1.20 integration was written. The `enable_botania` option exists but does nothing yet.
+
+## Data fixes
+
+- Croptopia turnips dropped chile peppers, and Croptopia's vanilla seed entry pointed at a missing item. Both are fixed.
+- Farming for Blockheads market recipes only load when that mod is installed. Before, a server without it logged about
+  a hundred recipe errors.
+- Bone meal does not grow Mystical Agriculture crops. They are listed in the new plant tag
+  `#agricraft:bone_meal_neutral`, which the bone meal fertilizer checks.
+- Plants write `clip_products` and still read the old `clipProducts` field, so older datapacks keep working.
+- `tools/check_data.py` checks that every plant and mutation refers to items and plants that exist
+  (last run: 355 plants, 215 mutations, 0 errors).
+
+## Robustness
+
+- A crop whose plant is no longer loaded (a datapack or mod was removed) no longer crashes the game. It stays an
+  empty crop.
+- Unknown seeds are not planted and not used up, whether placed by hand, from a seed bag or with a trowel.
+- Clippers, trowels and seed bags handle crops without a plant.
+- A lavalogged plant leaves lava behind when it is removed.
+- The seed analyzer records the right species in the journal when the inserted seed was the last one in the stack.
+  Before, it recorded `agricraft:unknown`.
+
+## Building
+
+Generated data (`src/generated/resources`) is not committed. Run datagen first, then build, as two Gradle calls:
+`runData` needs compiled classes, so `processResources` cannot wait for it within one call.
+
+```
+./gradlew runData
+./gradlew build
+```
+
+The jar is `build/libs/agricraft-1.21.1-4.0.7-alpha.jar`.
+
+## Tests
+
+26 server GameTests in `com.agricraft.agricraft.gametest` cover:
+
+- planting, with and without crop sticks
+- vanilla seed conversion
+- growth, bone meal and soil fertility
+- cross-breeding, both cloning and mutation
+- weeds and the rake
+- the clipper, trowel, seed bag and seed analyzer
+- lava, redstone output, missing plants and save/load
+
+Run them after `runData`:
+
+```
+./gradlew runGameTestServer
+```
+
+They and their test platform (`data/agricraft/structure/gametest_platform.nbt`) are left out of the release jar.
+The platform's floor is at relative y=1, so test crops stand at y=2.
