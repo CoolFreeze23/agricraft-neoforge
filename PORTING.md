@@ -47,6 +47,27 @@ Branch `neoforge-1.21.1` starts from the upstream `1.21` branch with the "Create
 - [AgriCraft#1707](https://github.com/AgriCraft/AgriCraft/pull/1707): the block-below requirement in JEI and EMI (above).
 - [AgriCraft#1592](https://github.com/AgriCraft/AgriCraft/pull/1592): Pam's chia mutation parent. The `1.21` branch already had this fix.
 
+## Fixes from the 1.20.1 branch
+
+Upstream's `1.20.1` branch kept getting fixes after the `1.21` branch was last synced with it (up to 1.20.1-4.0.6).
+Everything that applies to NeoForge 1.21.1 is here. The rest is Fabric-only, Botania (no 1.21.1 release) or already
+on `1.21` (particles, crop shapes, clipper and pamhc2crops mutation fixes).
+
+- The seed analyzer keeps the whole stack when vanilla seeds are put in. Before, a stack of vanilla seeds turned into
+  a single AgriCraft seed. Shift-clicking vanilla seeds from the inventory moves them into the analyzer.
+- Bamboo, cactus, sugar cane, torchflower seeds, warped fungus, kelp, seagrass and sea pickles are placed the vanilla
+  way again (their seed has `"override_planting": false`). They can still be planted on crop sticks and analyzed.
+  Before, a cactus or sugar cane placed on sand became an AgriCraft crop. Kelp, seagrass, sea pickles and sweet
+  berries have seed items again.
+- Melon plants drop melon slices, not whole melons.
+- Osmonium needs osmium ore (`c:ores/osmium`). The tag was misspelled, so its block-below requirement could never be met.
+- Jaslumine uses `c:ores/aluminum` and `c:nuggets/aluminum`, which also include the `aluminium` tags.
+- Sneaking with bone meal does nothing on a crop. Bone meal goes through the crop's fertilizer with a normal right
+  click.
+- Plant products and seeds can carry item data again, as a `components` field (data components, the 1.21
+  replacement for the old `nbt` field). A product's items get that data; a seed item must have it to count.
+- `/agricraft_dump complexities` lists each plant's mutation complexity.
+
 ## Building
 
 Generated data (`src/generated/resources`) is not committed. Run datagen first, then build, as two Gradle calls:
@@ -61,7 +82,7 @@ The jar is `build/libs/agricraft-1.21.1-4.0.7-alpha.jar`.
 
 ## Tests
 
-26 server GameTests in `com.agricraft.agricraft.gametest` cover:
+31 server GameTests in `com.agricraft.agricraft.gametest` cover:
 
 - planting, with and without crop sticks
 - vanilla seed conversion
@@ -70,6 +91,7 @@ The jar is `build/libs/agricraft-1.21.1-4.0.7-alpha.jar`.
 - weeds and the rake
 - the clipper, trowel, seed bag and seed analyzer
 - lava, redstone output, missing plants and save/load
+- the fixes from the 1.20.1 branch
 
 Run them after `runData`:
 
