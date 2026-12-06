@@ -99,8 +99,7 @@ public class AgriWeed {
 						.forEach(product -> {
 							List<Item> possible = TagUtils.items(product.item());
 							Item item = possible.get(random.nextInt(possible.size()));
-							ItemStack itemStack = new ItemStack(item, product.getAmount(random));
-//							itemStack.getOrCreateTag().merge(product.nbt());
+							ItemStack itemStack = product.createStack(item, product.getAmount(random));
 							consumer.accept(itemStack);
 						});
 			}

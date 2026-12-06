@@ -176,8 +176,7 @@ public class AgriPlant {
 	public void getAllPossibleProducts(Consumer<ItemStack> products) {
 		this.products.forEach(product -> {
 			TagUtils.items(product.item()).forEach(item -> {
-				ItemStack itemStack = new ItemStack(item, product.min());
-//				itemStack.getOrCreateTag().merge(product.nbt());
+				ItemStack itemStack = product.createStack(item, product.min());
 				products.accept(itemStack);
 			});
 		});
@@ -189,8 +188,7 @@ public class AgriPlant {
 					.forEach(product -> {
 						List<Item> possible = TagUtils.items(product.item());
 						Item item = possible.get(random.nextInt(possible.size()));
-						ItemStack itemStack = new ItemStack(item, product.getAmount(random));
-//						itemStack.getOrCreateTag().merge(product.nbt());
+						ItemStack itemStack = product.createStack(item, product.getAmount(random));
 						products.accept(itemStack);
 					});
 		}
@@ -199,7 +197,7 @@ public class AgriPlant {
 
 	public void getAllPossibleClipProducts(Consumer<ItemStack> products) {
 		this.clipProducts.forEach(product -> {
-			TagUtils.items(product.item()).forEach(item -> products.accept(new ItemStack(item)));
+			TagUtils.items(product.item()).forEach(item -> products.accept(product.createStack(item, 1)));
 		});
 	}
 
@@ -209,8 +207,7 @@ public class AgriPlant {
 					.forEach(product -> {
 						List<Item> possible = TagUtils.items(product.item());
 						Item item = possible.get(random.nextInt(possible.size()));
-						ItemStack itemStack = new ItemStack(item, product.getAmount(random));
-//						itemStack.getOrCreateTag().merge(product.nbt());
+						ItemStack itemStack = product.createStack(item, product.getAmount(random));
 						products.accept(itemStack);
 					});
 		}

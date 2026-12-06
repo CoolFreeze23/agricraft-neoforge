@@ -2,6 +2,8 @@ package com.agricraft.agricraft.gametest;
 
 import com.agricraft.agricraft.api.AgriApi;
 import com.agricraft.agricraft.api.codecs.AgriMutation;
+import com.agricraft.agricraft.api.codecs.AgriProduct;
+import com.agricraft.agricraft.api.codecs.AgriSeed;
 import com.agricraft.agricraft.api.crop.AgriCrop;
 import com.agricraft.agricraft.api.crop.AgriGrowthStage;
 import com.agricraft.agricraft.api.genetic.AgriGenome;
@@ -17,6 +19,7 @@ import com.agricraft.agricraft.common.item.AgriSeedItem;
 import com.agricraft.agricraft.common.item.JournalItem;
 import com.agricraft.agricraft.common.item.SeedBagItem;
 import com.agricraft.agricraft.common.item.TrowelItem;
+import com.agricraft.agricraft.common.inventory.container.SeedAnalyzerMenu;
 import com.agricraft.agricraft.common.registry.AgriBlocks;
 import com.agricraft.agricraft.common.registry.AgriItems;
 import com.google.gson.JsonElement;
@@ -674,6 +677,110 @@ public class AgriCraftGameTests {
 		h.assertTrue(copy.hasPlant() && species(copy).equals("minecraft:carrot"), "the plant was not loaded");
 		h.assertTrue(copy.getGrowthStage().index() == 2, "the growth stage was not loaded");
 		h.assertTrue(copy.getGenome().getGrowth().trait() == 7, "the stats were not loaded");
+		h.succeed();
+	}
+
+	// ---------------------------------------------------------------- fixes from the 1.20.1 branch
+
+	/** Vanilla seeds keep their stack size in the analyzer, and shift-clicking moves them in. */
+	@GameTest(template = PLATFORM)
+	public static void seedAnalyzerKeepsVanillaSeedStacks(GameTestHelper h) {
+		ServerPlayer player = survivalPlayer(h);
+		h.setBlock(A, AgriBlocks.SEED_ANALYZER.get());
+		SeedAnalyzerBlockEntity analyzer = (SeedAnalyzerBlockEntity) h.getBlockEntity(A);
+		SeedAnalyzerMenu menu = new SeedAnalyzerMenu(1, player.getInventory(), player, h.absolutePos(A));
+		menu.getSlot(0).set(new ItemStack(Items.WHEAT_SEEDS, 5));
+		ItemStack inSlot = analyzer.getSeed();
+		h.assertTrue(inSlot.getItem() instanceof AgriSeedItem && inSlot.getCount() == 5, "5 wheat seeds became " + inSlot);
+		analyzer.extractSeed();
+		// menu slot 2 is the first slot of the player's main inventory
+		player.getInventory().setItem(9, new ItemStack(Items.CARROT, 7));
+		String before = "menu slot 2 " + menu.getSlot(2).getItem() + ", slot 0 may place " + menu.getSlot(0).mayPlace(menu.getSlot(2).getItem());
+		ItemStack moved = menu.quickMoveStack(player, 2);
+		inSlot = analyzer.getSeed();
+		h.assertTrue(inSlot.getItem() instanceof AgriSeedItem && inSlot.getCount() == 7 && AgriSeedItem.getSpecies(inSlot).equals("minecraft:carrot"),
+				"shift-clicking 7 carrots gave " + inSlot + " (" + before + ", moved " + moved + ", menu slot 0 " + menu.getSlot(0).getItem() + ", slot 2 now " + menu.getSlot(2).getItem() + ")");
+		h.assertTrue(player.getInventory().getItem(9).isEmpty(), "the carrots stayed in the inventory");
+		remove(h, player);
+		h.succeed();
+	}
+
+	/** Cactus, sugar cane, bamboo and the like are placed the vanilla way, and are still planted on crop sticks. */
+	@GameTest(template = PLATFORM)
+	public static void cactusKeepsVanillaPlacement(GameTestHelper h) {
+		ServerPlayer player = survivalPlayer(h);
+		h.setBlock(A.below(), Blocks.SAND);
+		ItemStack cactus = new ItemStack(Items.CACTUS, 2);
+		use(h, player, cactus, A.below(), Direction.UP);
+		h.assertBlockPresent(Blocks.CACTUS, A);
+		h.assertTrue(cactus.getCount() == 1, "placing a cactus should use one, left " + cactus.getCount());
+		crop(h, B, Blocks.SAND, CropState.SINGLE_STICKS);
+		use(h, player, cactus, B, Direction.UP);
+		AgriCrop crop = cropAt(h, B);
+		h.assertTrue(crop.hasPlant() && species(crop).equals("minecraft:cactus"), "a cactus on crop sticks was not planted");
+		remove(h, player);
+		h.succeed();
+	}
+
+	/** Sneaking skips the crop's fertilizer handling, so bone meal does nothing then. */
+	@GameTest(template = PLATFORM)
+	public static void sneakingBoneMealDoesNothing(GameTestHelper h) {
+		day(h);
+		ServerPlayer player = survivalPlayer(h);
+		AgriCrop crop = planted(h, A, "minecraft:wheat", 10, false);
+		int before = crop.getGrowthStage().index();
+		ItemStack boneMeal = new ItemStack(Items.BONE_MEAL, 8);
+		player.setShiftKeyDown(true);
+		for (int i = 0; i < 8; i++) {
+			use(h, player, boneMeal, A, Direction.UP);
+		}
+		player.setShiftKeyDown(false);
+		h.assertTrue(boneMeal.getCount() == 8, "sneaking used up bone meal, left " + boneMeal.getCount());
+		h.assertTrue(crop.getGrowthStage().index() == before, "sneaking bone meal grew the crop");
+		remove(h, player);
+		h.succeed();
+	}
+
+	/** Products and seeds can carry item data ("components"), and plants without it write the same json as before. */
+	@GameTest(template = PLATFORM)
+	public static void productsAndSeedsCarryItemData(GameTestHelper h) {
+		var ops = h.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+		JsonElement productJson = com.google.gson.JsonParser.parseString(
+				"{\"item\":\"minecraft:paper\",\"components\":{\"minecraft:max_stack_size\":16},\"min\":1,\"max\":1,\"chance\":1.0,\"required\":true}");
+		AgriProduct product = AgriProduct.CODEC.parse(ops, productJson).getOrThrow();
+		ItemStack paper = product.createStack(Items.PAPER, 1);
+		h.assertTrue(paper.getMaxStackSize() == 16, "the product's item data was not applied: " + paper.getComponentsPatch());
+		JsonElement seedJson = com.google.gson.JsonParser.parseString(
+				"{\"item\":\"minecraft:paper\",\"override_planting\":false,\"components\":{\"minecraft:max_stack_size\":16}}");
+		AgriSeed seed = AgriSeed.CODEC.parse(ops, seedJson).getOrThrow();
+		h.assertTrue(seed.isVariant(paper), "paper with the seed's item data should be the seed");
+		h.assertFalse(seed.isVariant(new ItemStack(Items.PAPER)), "paper without the item data should not be the seed");
+		JsonElement plain = AgriProduct.CODEC.encodeStart(ops, AgriProduct.builder().item("minecraft:wheat").build()).getOrThrow();
+		h.assertFalse(plain.getAsJsonObject().has("components"), "a product without item data wrote " + plain);
+		h.succeed();
+	}
+
+	/** Plant data fixes: melon slices, the osmium ore tag, aluminum spellings and which items keep vanilla placement. */
+	@GameTest(template = PLATFORM)
+	public static void plantDataFixes(GameTestHelper h) {
+		Registry<AgriPlant> plants = AgriApi.get().getPlantRegistry(h.getLevel().registryAccess()).orElseThrow();
+		java.util.function.Function<String, AgriPlant> plant = id -> plants.getOptional(ResourceLocation.parse(id))
+				.orElseThrow(() -> new GameTestAssertException("plant " + id + " missing"));
+		List<ItemStack> melon = new java.util.ArrayList<>();
+		plant.apply("minecraft:melon").getHarvestProducts(melon::add, finalStage(plant.apply("minecraft:melon")), genome("minecraft:melon", 1), ALWAYS);
+		h.assertTrue(!melon.isEmpty() && melon.stream().allMatch(stack -> stack.is(Items.MELON_SLICE)), "melons should drop slices, dropped " + melon);
+		Set<String> osmonium = plant.apply("agricraft:osmonium").getGrowthRequirements().blockConditions().stream()
+				.map(condition -> condition.block().id().toString()).collect(Collectors.toSet());
+		h.assertTrue(osmonium.equals(Set.of("c:ores/osmium")), "osmonium should need c:ores/osmium, needs " + osmonium);
+		Set<String> jaslumine = plant.apply("agricraft:jaslumine").getGrowthRequirements().blockConditions().stream()
+				.map(condition -> condition.block().id().toString()).collect(Collectors.toSet());
+		h.assertTrue(jaslumine.equals(Set.of("c:ores/aluminum")), "jaslumine should need c:ores/aluminum, needs " + jaslumine);
+		for (String id : List.of("minecraft:bamboo", "minecraft:cactus", "minecraft:sugar_cane", "minecraft:torchflower", "minecraft:warped_fungus",
+				"minecraft:kelp", "minecraft:seagrass", "minecraft:sea_pickle")) {
+			h.assertTrue(plant.apply(id).seeds().findAny().isPresent(), id + " has no seed item");
+			h.assertFalse(plant.apply(id).seeds().anyMatch(AgriSeed::overridePlanting), id + " should keep its vanilla placement");
+		}
+		h.assertTrue(plant.apply("minecraft:sweet_berries").isSeedItem(new ItemStack(Items.SWEET_BERRIES)), "sweet berries are not the sweet berry seed");
 		h.succeed();
 	}
 

@@ -49,7 +49,8 @@ public class VanillaSeedConversion {
 			}
 		}
 
-		if (AgriCraftConfig.CONVERTS_SEED_ONLY_IN_ANALYZER.get()) {
+		if (AgriCraftConfig.CONVERTS_SEED_ONLY_IN_ANALYZER.get() || !overridesPlanting(heldItem)) {
+			// items like sugar cane or cactus keep their vanilla placement, they are planted on crop sticks instead
 			return false;
 		}
 
@@ -83,6 +84,15 @@ public class VanillaSeedConversion {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * @return whether the item is the seed of a plant that replaces its vanilla planting (the seed's "override_planting")
+	 */
+	private static boolean overridesPlanting(ItemStack stack) {
+		return AgriApi.get().getPlantRegistry()
+				.map(registry -> registry.stream().anyMatch(plant -> plant.seeds().anyMatch(seed -> seed.isVariant(stack) && seed.overridePlanting())))
+				.orElse(false);
 	}
 
 	private static void plantSeedOnCrop(Player player, InteractionHand hand, AgriCrop crop, ItemStack seed) {

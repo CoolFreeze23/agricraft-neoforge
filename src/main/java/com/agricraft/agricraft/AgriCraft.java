@@ -6,6 +6,7 @@ import com.agricraft.agricraft.api.AgriApi;
 import com.agricraft.agricraft.api.config.AgriCraftConfig;
 import com.agricraft.agricraft.common.commands.DumpRegistriesCommand;
 import com.agricraft.agricraft.common.commands.GiveSeedCommand;
+import com.agricraft.agricraft.common.handler.DenyBonemeal;
 import com.agricraft.agricraft.common.handler.VanillaSeedConversion;
 import com.agricraft.agricraft.common.registry.AgriRegistries;
 import com.agricraft.agricraft.compat.sereneseason.SereneSeasonPlugin;
@@ -81,7 +82,8 @@ public class AgriCraft {
 	}
 
 	public static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
-		if (VanillaSeedConversion.onRightClick(event.getEntity(), event.getHand(), event.getPos(), event.getHitVec())) {
+		if (VanillaSeedConversion.onRightClick(event.getEntity(), event.getHand(), event.getPos(), event.getHitVec())
+				|| DenyBonemeal.denyBonemeal(event.getEntity(), event.getHand(), event.getPos(), event.getLevel())) {
 			event.setUseItem(TriState.FALSE);
 			event.setCanceled(true);
 		}

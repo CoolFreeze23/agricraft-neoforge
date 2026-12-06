@@ -32,23 +32,19 @@ public class SeedAnalyzerMenu extends AbstractContainerMenu {
 		this.addSlot(new Slot(this.analyzer.getInventory(), SeedAnalyzerBlockEntity.SEED_SLOT, 26, 38) {
 			@Override
 			public void set(ItemStack stack) {
-				if (!(stack.getItem() instanceof AgriSeedItem)) {
-					ItemStack finalStack = stack;  // lambda :(
-					stack = AgriApi.get().getPlantRegistry().flatMap(registry -> registry.stream().filter(plant -> plant.isSeedItem(finalStack)).findFirst())
-							.map(AgriSeedItem::toStack)
-							.orElse(stack);
-				}
-				super.set(stack);
-				if (analyzer.hasJournal() && !stack.isEmpty()) {
+				// vanilla seeds become AgriCraft seeds, keeping the stack size
+				ItemStack agricraftSeed = agriCraftEquivalent(stack);
+				super.set(agricraftSeed.isEmpty() ? stack : agricraftSeed);
+				if (analyzer.hasJournal() && !agricraftSeed.isEmpty()) {
 					ItemStack journal = analyzer.getJournal();
-					JournalItem.researchPlant(journal, ResourceLocation.parse(AgriSeedItem.getSpecies(stack)));
+					JournalItem.researchPlant(journal, ResourceLocation.parse(AgriSeedItem.getSpecies(agricraftSeed)));
 				}
 //				analyzer.setChanged();
 			}
 
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return stack.getItem() instanceof AgriSeedItem || AgriApi.get().getPlantRegistry().map(registry -> registry.stream().anyMatch(plant-> plant.isSeedItem(stack))).orElse(false);
+				return !agriCraftEquivalent(stack).isEmpty();
 			}
 		});
 		this.addSlot(new Slot(this.analyzer.getInventory(), SeedAnalyzerBlockEntity.JOURNAL_SLOT, 26, 71) {
@@ -97,7 +93,7 @@ public class SeedAnalyzerMenu extends AbstractContainerMenu {
 					return ItemStack.EMPTY;
 				}
 			} else if (index <= 38) {// shift-click in inventory slots
-				if (slotStack.getItem() instanceof AgriSeedItem) {
+				if (!agriCraftEquivalent(slotStack).isEmpty()) {// AgriCraft seeds and the seeds of known plants
 					if (!this.moveItemStackTo(slotStack, 0, 1, false)) {
 						return ItemStack.EMPTY;
 					}
@@ -118,6 +114,24 @@ public class SeedAnalyzerMenu extends AbstractContainerMenu {
 			slot.onTake(player, slotStack);
 		}
 		return itemStack;
+	}
+
+	/**
+	 * @return the stack itself if it is an AgriCraft seed, an AgriCraft seed of the same size if it is the seed of a
+	 * known plant, or an empty stack otherwise
+	 */
+	private static ItemStack agriCraftEquivalent(ItemStack stack) {
+		if (stack.isEmpty() || stack.getItem() instanceof AgriSeedItem) {
+			return stack;
+		}
+		ItemStack agricraftSeed = AgriApi.get().getPlantRegistry()
+				.flatMap(registry -> registry.stream().filter(plant -> plant.isSeedItem(stack)).findFirst())
+				.map(AgriSeedItem::toStack)
+				.orElse(ItemStack.EMPTY);
+		if (!agricraftSeed.isEmpty()) {
+			agricraftSeed.setCount(stack.getCount());
+		}
+		return agricraftSeed;
 	}
 
 	public Optional<AgriGenome> getGenomeToRender() {

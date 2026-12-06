@@ -3,26 +3,30 @@ package com.agricraft.agricraft.api.codecs;
 import com.agricraft.agricraft.api.TagUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import java.util.Objects;
 
-// TODO: @Ketheroth convert nbt to component ?
-public record AgriSeed(ExtraCodecs.TagOrElementLocation item, boolean overridePlanting/*, CompoundTag nbt*/) {
+/**
+ * An item that is the seed of a plant. {@code components} is optional item data (data components) the item must have
+ * to count as this seed.
+ */
+public record AgriSeed(ExtraCodecs.TagOrElementLocation item, boolean overridePlanting, DataComponentPatch components) {
 
 	public static final Codec<AgriSeed> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			ExtraCodecs.TAG_OR_ELEMENT_ID.fieldOf("item").forGetter(seed -> seed.item),
-			Codec.BOOL.fieldOf("override_planting").forGetter(seed -> seed.overridePlanting)
-//			CompoundTag.CODEC.optionalFieldOf("nbt").forGetter(seed -> seed.nbt.isEmpty() ? Optional.empty() : Optional.of(seed.nbt))
+			Codec.BOOL.fieldOf("override_planting").forGetter(seed -> seed.overridePlanting),
+			DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(seed -> seed.components)
 	).apply(instance, AgriSeed::new));
 
-//	public AgriSeed(ExtraCodecs.TagOrElementLocation item, boolean overridePlanting, Optional<CompoundTag> nbt) {
-		// codec use
-//		this(item, overridePlanting, nbt.orElse(new CompoundTag()));
-//	}
+	public AgriSeed(ExtraCodecs.TagOrElementLocation item, boolean overridePlanting) {
+		this(item, overridePlanting, DataComponentPatch.EMPTY);
+	}
 
 	public static Builder builder() {
 		return new Builder();
@@ -31,16 +35,10 @@ public record AgriSeed(ExtraCodecs.TagOrElementLocation item, boolean overridePl
 	public boolean isVariant(ItemStack itemStack) {
 		List<Item> items = TagUtils.items(this.item());
 		if (items.contains(itemStack.getItem())) {
-//			if (this.nbt.isEmpty()) {
-//				return true;
-//			}
-//			CompoundTag tag = itemStack.getOrCreateTag();
-//			for (String key : this.nbt.getAllKeys()) {
-//				if (!tag.contains(key) || !tag.get(key).equals(this.nbt.get(key))) {
-//					return false;
-//				}
-//			}
-			return true;
+			// every component the seed sets must be on the stack with the same value, every removed one must be absent
+			return this.components.entrySet().stream().allMatch(entry -> entry.getValue()
+					.map(value -> Objects.equals(itemStack.get(entry.getKey()), value))
+					.orElseGet(() -> !itemStack.has(entry.getKey())));
 		}
 		return false;
 	}
@@ -49,10 +47,10 @@ public record AgriSeed(ExtraCodecs.TagOrElementLocation item, boolean overridePl
 
 		ExtraCodecs.TagOrElementLocation item;
 		boolean overridePlanting = true;
-//		CompoundTag nbt = new CompoundTag();
+		DataComponentPatch components = DataComponentPatch.EMPTY;
 
 		public AgriSeed build() {
-			return new AgriSeed(item, overridePlanting/*, nbt*/);
+			return new AgriSeed(item, overridePlanting, components);
 		}
 
 		public Builder item(String location) {
@@ -75,10 +73,10 @@ public record AgriSeed(ExtraCodecs.TagOrElementLocation item, boolean overridePl
 			return this;
 		}
 
-//		public Builder nbt(CompoundTag nbt) {
-//			this.nbt = nbt;
-//			return this;
-//		}
+		public Builder components(DataComponentPatch components) {
+			this.components = components;
+			return this;
+		}
 
 		public Builder overridePlanting(boolean overridePlanting) {
 			this.overridePlanting = overridePlanting;
