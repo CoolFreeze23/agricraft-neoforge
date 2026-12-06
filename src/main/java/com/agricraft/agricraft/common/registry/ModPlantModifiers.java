@@ -78,13 +78,14 @@ public interface ModPlantModifiers {
 					Level level = crop.getLevel();
 					if (stack.isEmpty()
 							|| stack.getItem() != Items.BONE_MEAL
-							|| crop.getLevel() == null
 							|| crop.canBeHarvested()
+							// bone meal is applied on the server; the client's level is not a ServerLevel
+							|| !(level instanceof ServerLevel serverLevel)
 							|| !fungus.isValidBonemealTarget(level, crop.getBlockPos(), crop.getBlockState())
 							|| !fungus.isBonemealSuccess(level, level.random, crop.getBlockPos(), crop.getBlockState())) {
 						return Optional.empty();
 					}
-					fungus.performBonemeal(((ServerLevel) level), level.random, crop.getBlockPos(), crop.getBlockState());
+					fungus.performBonemeal(serverLevel, level.random, crop.getBlockPos(), crop.getBlockState());
 					level.levelEvent(2005, crop.getBlockPos(), 0);
 					return Optional.of(ItemInteractionResult.SUCCESS);
 				}
