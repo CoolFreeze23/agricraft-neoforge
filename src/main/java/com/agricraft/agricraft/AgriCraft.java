@@ -1,5 +1,7 @@
 package com.agricraft.agricraft;
 
+import com.agricraft.agricraft.compat.industrialforegoing.IndustrialForegoingPlugin;
+import com.agricraft.agricraft.compat.pneumaticcraft.PneumaticCraftPlugin;
 import com.agricraft.agricraft.api.AgriApi;
 import com.agricraft.agricraft.api.config.AgriCraftConfig;
 import com.agricraft.agricraft.common.commands.DumpRegistriesCommand;
@@ -53,6 +55,12 @@ public class AgriCraft {
 		LOGGER.info("Intializing API for " + AgriApi.MOD_ID);
 		bus.addListener(AgriCraft::onCommonSetup);
 		bus.addListener(AgriCraft::onAddPackFinders);
+		if (ModList.get().isLoaded(PneumaticCraftPlugin.ID)) {
+			bus.addListener(PneumaticCraftPlugin::register);
+		}
+		if (ModList.get().isLoaded(IndustrialForegoingPlugin.ID)) {
+			bus.addListener(IndustrialForegoingPlugin::register);
+		}
 		NeoForge.EVENT_BUS.addListener(AgriCraft::onRegisterCommands);
 		NeoForge.EVENT_BUS.addListener(AgriCraft::onRightClick);
 		modContainer.registerConfig(ModConfig.Type.COMMON, AgriCraftConfig.SPEC);

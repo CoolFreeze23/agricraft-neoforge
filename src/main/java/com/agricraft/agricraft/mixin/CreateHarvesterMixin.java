@@ -1,6 +1,7 @@
 package com.agricraft.agricraft.mixin;
 
 import com.agricraft.agricraft.api.AgriApi;
+import com.agricraft.agricraft.api.config.AgriCraftConfig;
 import com.agricraft.agricraft.api.crop.AgriCrop;
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.actors.harvester.HarvesterMovementBehaviour;
@@ -36,13 +37,14 @@ public class CreateHarvesterMixin {
 			return;
 		}
 		ci.cancel();
+		if (!AgriCraftConfig.get(AgriCraftConfig.ENABLE_CREATE)) {
+			return;
+		}
 		AgriCrop crop = optional.get();
 		if (crop.isCrossCropSticks() || !crop.hasPlant() || !crop.canBeHarvested()) {
 			return;
 		}
 		MovementBehaviour harvester = (MovementBehaviour) this;
-		crop.getHarvestProducts(stack -> harvester.collectOrDropItem(context, stack));
-		crop.setGrowthStage(crop.getPlant().getGrowthStageAfterHarvest());
-		crop.getPlant().onHarvest(crop, null);
+		crop.harvest(stack -> harvester.collectOrDropItem(context, stack), null);
 	}
 }

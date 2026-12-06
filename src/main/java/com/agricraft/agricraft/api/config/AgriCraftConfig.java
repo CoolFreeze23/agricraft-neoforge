@@ -118,6 +118,24 @@ public final class AgriCraftConfig {
 			.comment("Set to true to hide the Mutativity stat (hidden stats will not show up in tooltips or seed analysis). Setting min and max equal and hiding a stat effectively disables it, with its behaviour at the defined value for min and max.")
 			.define("mutativity_hidden", false);
 
+	public static final ModConfigSpec.BooleanValue ENABLE_BOTANIA = BUILDER.pop().push("compat")
+			.comment("Set to false to disable Botania compatibility (mana growth condition, Horn of the Wild harvesting)")
+			.define("enable_botania", true);
+	public static final ModConfigSpec.BooleanValue ENABLE_PNEUMATICCRAFT = BUILDER
+			.comment("Set to false to disable harvesting AgriCraft crops with PneumaticCraft: Repressurized drones")
+			.define("enable_pneumaticcraft", true);
+	public static final ModConfigSpec.BooleanValue ENABLE_INDUSTRIAL_FOREGOING = BUILDER
+			.comment("Set to false to disable harvesting AgriCraft crops with the Industrial Foregoing plant gatherer")
+			.define("enable_industrial_foregoing", true);
+	public static final ModConfigSpec.BooleanValue ENABLE_CREATE = BUILDER
+			.comment("Set to false to disable harvesting AgriCraft crops with Create mechanical harvesters")
+			.define("enable_create", true);
+
+	/** Reads a boolean config value, falling back to the default before the config file is loaded. */
+	public static boolean get(ModConfigSpec.BooleanValue value) {
+		return SPEC.isLoaded() ? value.get() : value.getDefault();
+	}
+
 	public static final ModConfigSpec SPEC = BUILDER.pop().build();
 
 }

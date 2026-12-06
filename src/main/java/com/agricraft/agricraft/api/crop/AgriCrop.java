@@ -1,5 +1,7 @@
 package com.agricraft.agricraft.api.crop;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.entity.LivingEntity;
 import com.agricraft.agricraft.api.codecs.AgriSoil;
 import com.agricraft.agricraft.api.config.AgriCraftConfig;
 import com.agricraft.agricraft.api.fertilizer.IAgriFertilizable;
@@ -131,6 +133,22 @@ public interface AgriCrop extends AgriGenomeProvider, IAgriFertilizable {
 	 * @param addToHarvest a consumer that accepts the items that were harvested.
 	 */
 	void getHarvestProducts(Consumer<ItemStack> addToHarvest);
+
+	/**
+	 * Harvests this crop if it is mature: hands the products to the consumer, puts the plant back to its
+	 * after-harvest growth stage and runs the plant's harvest modifiers. Does nothing if the crop can't be harvested.
+	 *
+	 * @param addToHarvest a consumer that accepts the items that were harvested.
+	 * @param entity       the entity harvesting the crop, or null for machines.
+	 */
+	default void harvest(Consumer<ItemStack> addToHarvest, @Nullable LivingEntity entity) {
+		if (!this.canBeHarvested()) {
+			return;
+		}
+		this.getHarvestProducts(addToHarvest);
+		this.setGrowthStage(this.getPlant().getGrowthStageAfterHarvest());
+		this.getPlant().onHarvest(this, entity);
+	}
 
 	/**
 	 * Retrieve the products that would be produced upon clipping this crop.
